@@ -1,12 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { useLang } from '../../i18n';
-import { BEADS, type BeadType, type Level3, type Supply } from '../../beads.i18n';
+import { BEADS, type BeadType, type Level3 } from '../../beads.i18n';
 import BeadVisual from './BeadVisual';
 import HexColorPicker, { GRAYS, cellColor, classify, hexToRgb, shade } from './HexColorPicker';
 
 const field = 'h-[46px] px-3.5 rounded-[10px] border border-[#C9C4B8] bg-white text-[15px] outline-none focus:border-forest w-full';
 const LEVELS: Level3[] = ['a', 'b', 'c', 'tbd'];
-const SUPPLIES: Supply[] = ['supplied', 'none', 'consult'];
 
 const Chip: React.FC<{ active: boolean; onClick: () => void; children: React.ReactNode }> = ({ active, onClick, children }) => (
   <button
@@ -66,8 +65,6 @@ const BeadsPage: React.FC = () => {
   // 밝기는 색상판뿐 아니라 이미 선택한 색에도 바로 적용된다.
   const color = isClear ? CLEAR : GRAYS.includes(baseColor) ? baseColor : shade(baseColor, brightness);
   const setColor = (hex: string, keepBrightness = false) => { setBaseColor(hex); if (!keepBrightness) setBrightness(1); };
-  const [colorSupply, setColorSupply] = useState<Supply>('supplied');
-  const [activeSupply, setActiveSupply] = useState<Supply>('supplied');
   const [activeName, setActiveName] = useState('');
   const [activeSel, setActiveSel] = useState<string[]>([]);   // "영역:항목" 인덱스 키
   const toggleActive = (k: string) => setActiveSel((v) => (v.includes(k) ? v.filter((x) => x !== k) : [...v, k]));
@@ -88,20 +85,19 @@ const BeadsPage: React.FC = () => {
       [d.builder.steps.type, type === 'agar' ? d.types.agar.name : d.types.oil.name],
       [d.builder.steps.size, d.builder.sizeOpts[size] + (sizeNote.trim() ? ` (${sizeNote.trim()})` : '')],
       [d.builder.steps.hardness, d.builder.hardOpts[hard]],
-      [d.builder.steps.color, d.builder.supplyOpts[colorSupply]],
       [d.builder.colorRef, isClear ? d.builder.clear : `${color} · ${d.builder.families[classify(color).family]}`],
       ...(cands.length ? [[d.builder.cands, cands.join(', ')] as [string, string]] : []),
-      [d.builder.steps.active, activeSupply === 'none' ? d.builder.supplyOpts.none : d.builder.supplyOpts[activeSupply] + (() => {
+      [d.builder.steps.active, (() => {
         const picked = activeSel.map((k) => { const [a, i] = k.split(':').map(Number); return d.builder.activeAreas[type][a]?.items[i]; }).filter(Boolean);
         const all = [...picked, ...(activeName.trim() ? [activeName.trim()] : [])];
-        return all.length ? ` (${all.join(', ')})` : '';
+        return all.length ? all.join(', ') : '—';
       })()],
     ];
     if (type === 'oil') out.push([d.builder.steps.oil, oil.trim() || '—']);
     out.push([d.builder.steps.use, (uses.map((i) => d.builder.useOpts[i]).join(', ') || '—') + (qty.trim() ? ` / ${qty.trim()}` : '')]);
     return out;
   };
-  const shown = useMemo(() => rows(t), [t, type, size, sizeNote, hard, color, cands, colorSupply, activeSupply, activeName, activeSel, oil, uses, qty]);
+  const shown = useMemo(() => rows(t), [t, type, size, sizeNote, hard, color, cands, activeName, activeSel, oil, uses, qty]);
 
   const toggleUse = (i: number) => setUses((u) => (u.includes(i) ? u.filter((x) => x !== i) : [...u, i]));
   const setF = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -238,10 +234,7 @@ const BeadsPage: React.FC = () => {
                 </div>
               </Step>
 
-              <Step n={4} title={t.builder.steps.color} hint={t.builder.colorHint}>
-                <div className="flex flex-wrap gap-2">
-                  {SUPPLIES.map((s) => (<Chip key={s} active={colorSupply === s} onClick={() => setColorSupply(s)}>{t.builder.supplyOpts[s]}</Chip>))}
-                </div>
+              <Step n={4} title={t.builder.steps.color}>
                 <div className="flex flex-col gap-2 mt-1">
                   <span className="text-[13px] font-semibold">{t.builder.previewColor}</span>
                   <HexColorPicker value={baseColor} onChange={(h) => setColor(h, true)} brightness={brightness} onBrightness={setBrightness} labels={{ color: t.builder.colorGroup, gray: t.builder.grayGroup, brightness: t.builder.brightness, darker: t.builder.darker, lighter: t.builder.lighter }}>
@@ -286,13 +279,9 @@ const BeadsPage: React.FC = () => {
                 </div>
               </Step>
 
-              <Step n={5} title={t.builder.steps.active} hint={t.builder.activeHint}>
+              <Step n={5} title={t.builder.steps.active}>
                 <p className="text-[14px] font-semibold text-forest">{t.builder.activeNote[type]}</p>
-                <div className="flex flex-wrap gap-2">
-                  {SUPPLIES.map((s) => (<Chip key={s} active={activeSupply === s} onClick={() => setActiveSupply(s)}>{t.builder.supplyOpts[s]}</Chip>))}
-                </div>
-                {activeSupply !== 'none' && (
-                  <>
+                <>
                     <p className="text-[13px] leading-[1.55] text-soft">{t.builder.activeExample}</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-3">
                       {t.builder.activeAreas[type].map((g, a) => {
@@ -320,8 +309,7 @@ const BeadsPage: React.FC = () => {
                       })}
                     </div>
                     <input className={`${field} max-w-[480px]`} placeholder={t.builder.activePlaceholder} value={activeName} onChange={(e) => setActiveName(e.target.value)} />
-                  </>
-                )}
+                </>
               </Step>
 
               {type === 'oil' && (
@@ -359,24 +347,6 @@ const BeadsPage: React.FC = () => {
               <a href="#request" className="btn-primary">{t.builder.next}</a>
             </aside>
           </div>
-        </div>
-      </section>
-
-      {/* Supplied materials */}
-      <section id="supply" className="container-page py-16 md:py-24 flex flex-col gap-8 md:gap-10">
-        <div className="flex flex-col gap-3">
-          <span className="eyebrow">{t.supply.eyebrow}</span>
-          <h2 className="h2">{t.supply.title}</h2>
-          <p className="text-[15px] md:text-[17px] leading-[1.65] text-muted">{t.supply.body}</p>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-          {t.supply.items.map((it, i) => (
-            <article key={it.title} className="flex flex-col gap-3 p-7 rounded-3xl bg-white border border-line">
-              <span className="font-inter text-[13px] font-bold text-forest">0{i + 1}</span>
-              <h3 className="text-[20px] font-bold">{it.title}</h3>
-              <p className="text-[15px] leading-[1.65] text-muted">{it.body}</p>
-            </article>
-          ))}
         </div>
       </section>
 

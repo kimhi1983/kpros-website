@@ -2,7 +2,6 @@ import type { Lang } from './i18n';
 
 export type BeadType = 'agar' | 'oil';
 export type Level3 = 'a' | 'b' | 'c' | 'tbd';
-export type Supply = 'supplied' | 'none' | 'consult';
 
 export type BeadsDict = {
   metaTitle: string;
@@ -18,9 +17,8 @@ export type BeadsDict = {
     steps: { type: string; size: string; hardness: string; color: string; active: string; oil: string; use: string };
     sizeOpts: Record<Level3, string>; sizeNote: string; sizeHint: string;
     hardOpts: Record<Level3, string>; hardHint: string;
-    supplyOpts: Record<Supply, string>;
-    colorHint: string; previewColor: string; previewColorNote: string;
-    activeHint: string; activePlaceholder: string; activeNote: Record<BeadType, string>; activeExample: string;
+    previewColor: string; previewColorNote: string;
+    activePlaceholder: string; activeNote: Record<BeadType, string>; activeExample: string;
     activeAreas: Record<BeadType, { area: string; items: string[] }[]>;
     oilHint: string; oilPlaceholder: string;
     useOpts: string[]; qty: string; qtyPlaceholder: string;
@@ -28,7 +26,6 @@ export type BeadsDict = {
     preview: string; previewNote: string; summary: string; code: string; next: string;
     colors: string[];
   };
-  supply: { eyebrow: string; title: string; body: string; items: { title: string; body: string }[] };
   process: { eyebrow: string; title: string; steps: { title: string; body: string }[] };
   request: {
     eyebrow: string; title: string; body: string; spec: string; edit: string;
@@ -43,7 +40,7 @@ const ko: BeadsDict = {
   hero: {
     badge: 'CUSTOM BEADS',
     title: ['원하는 조건으로 만드는', '화장품용 비드'],
-    body: '아가 비드와 오일비드를 타입·크기·경도·색상까지 직접 구성해 상담 미팅을 신청하실 수 있습니다. 색소와 효능 원료는 고객사 사급으로 진행합니다.',
+    body: '아가 비드와 오일비드를 타입·크기·경도·색상까지 직접 구성해 상담 미팅을 신청하실 수 있습니다.',
     cta1: '직접 구성해 보기', cta2: '상담 미팅 신청',
   },
   types: {
@@ -52,7 +49,7 @@ const ko: BeadsDict = {
     agar: {
       name: '아가 비드', sol: '수용성 비드', tag: 'AGAR BEAD',
       body: '한천(아가)을 기반으로 만든 겔 타입 비드입니다. 제형 안에서 형태를 유지하다가 바를 때 문질러 풀어 주는 방식으로 사용합니다.',
-      points: ['수용성 효능 원료 적용', '사급 색소로 색상 연출', '크기·경도 맞춤 조정'],
+      points: ['수용성 효능 원료 적용', '원하는 색상 연출', '크기·경도 맞춤 조정'],
     },
     oil: {
       name: '오일비드', sol: '유용성 비드', tag: 'OIL BEAD',
@@ -70,17 +67,14 @@ const ko: BeadsDict = {
     sizeHint: '크기 스탠다드는 준비 중입니다. 원하시는 방향을 알려 주시면 상담에서 확정합니다.',
     hardOpts: { a: '부드럽게', b: '중간', c: '단단하게', tbd: '상담 후 결정' },
     hardHint: '경도 스탠다드는 준비 중입니다. 원하시는 방향을 알려 주시면 상담에서 확정합니다.',
-    supplyOpts: { supplied: '고객사 사급', none: '사용 안 함', consult: '상담 필요' },
-    colorHint: '색소는 고객사에서 사급해 주시는 것을 기준으로 진행합니다.',
     previewColor: '희망 색상 선택',
     brightness: '밝기 조절', darker: '어둡게', lighter: '밝게', colorGroup: '컬러', grayGroup: '무채색', clear: '무색', colorRef: '희망 색상(참고)',
     families: ['레드', '오렌지', '옐로', '그린', '민트', '블루', '바이올렛', '핑크', '무채색'], tones: ['밝은 톤', '선명한 톤', '깊은 톤'],
     hexInput: '색상 코드 직접 입력', addCand: '후보에 추가', cands: '색상 후보', candHint: '비교해 보고 싶은 색을 3개까지 담을 수 있습니다.', remove: '삭제',
-    previewColorNote: '선택한 색상 코드는 참고용으로 함께 접수됩니다. 실제 색상은 사급 색소로 맞춥니다.',
-    activeHint: '효능 원료도 고객사 사급을 기준으로 진행합니다.',
-    activePlaceholder: '그 밖의 사급 예정 원료명 (선택 입력)',
+    previewColorNote: '선택한 색상 코드는 참고용으로 함께 접수됩니다. 실제 색상은 상담 미팅에서 협의합니다.',
+    activePlaceholder: '그 밖의 희망 원료명 (선택 입력)',
     activeNote: { agar: '아가 비드는 수용성 비드로, 수용성 효능 원료를 다양하게 담을 수 있습니다.', oil: '오일비드는 유용성 비드로, 유용성 효능 원료를 다양하게 담을 수 있습니다.' },
-    activeExample: '영역별 원료 예시입니다. 사급하실 원료를 선택하시면 적용 가능 여부를 상담에서 확인합니다.',
+    activeExample: '영역별 원료 예시입니다. 희망하시는 원료를 선택하시면 상담 미팅에서 협의합니다.',
     activeAreas: {
       agar: [
         { area: '보습', items: ['히알루론산', '판테놀', '베타인', '글리세린'] },
@@ -107,21 +101,12 @@ const ko: BeadsDict = {
     summary: '요청 사양', code: '사양 코드', next: '이 사양으로 상담 미팅 신청',
     colors: ['무색', '로즈', '코랄', '앰버', '옐로', '그린', '민트', '블루', '바이올렛'],
   },
-  supply: {
-    eyebrow: 'SUPPLIED MATERIALS', title: '색소와 효능 원료는 사급으로 진행합니다',
-    body: '고객사가 정한 색소와 효능 원료를 받아 비드로 만듭니다. 제품 컨셉과 표시 성분을 고객사 기준 그대로 유지할 수 있습니다.',
-    items: [
-      { title: '색소', body: '원하는 색상을 내는 색소를 사급해 주시면 그 색소로 비드 색상을 맞춥니다.' },
-      { title: '효능 원료', body: '비드에 담을 효능 원료를 사급해 주시면 적용 가능 여부를 확인한 뒤 진행합니다.' },
-      { title: '크기 · 경도', body: '스탠다드를 준비하고 있습니다. 현재는 상담에서 희망 조건을 듣고 샘플로 확정합니다.' },
-    ],
-  },
   process: {
     eyebrow: 'PROCESS', title: '진행 절차',
     steps: [
       { title: '사양 구성', body: '타입과 희망 조건을 구성해 미팅 신청' },
       { title: '상담 미팅', body: '사양과 일정을 협의하고 견적 안내' },
-      { title: '샘플 제작', body: '사급 원료 접수 후 샘플 제작, 수정 반복' },
+      { title: '샘플 제작', body: '협의한 사양으로 샘플 제작, 수정 반복' },
       { title: '적용 테스트', body: '고객사 제형에 넣어 확인' },
       { title: '양산 · 납품', body: '확정 사양으로 생산' },
     ],
@@ -144,7 +129,7 @@ const en: BeadsDict = {
   hero: {
     badge: 'CUSTOM BEADS',
     title: ['Cosmetic beads', 'built to your brief'],
-    body: 'Configure agar beads and oil beads by type, size, hardness and color, then book a consultation meeting. Colorants and active ingredients are supplied by the customer.',
+    body: 'Configure agar beads and oil beads by type, size, hardness and color, then book a consultation meeting.',
     cta1: 'Build your bead', cta2: 'Book a meeting',
   },
   types: {
@@ -153,7 +138,7 @@ const en: BeadsDict = {
     agar: {
       name: 'Agar bead', sol: 'Water-soluble bead', tag: 'AGAR BEAD',
       body: 'A gel-type bead made on an agar base. It keeps its shape in the formula and is rubbed in on application.',
-      points: ['Carries water-soluble actives', 'Color from your supplied colorant', 'Size and hardness adjusted to order'],
+      points: ['Carries water-soluble actives', 'Color matched to your target', 'Size and hardness adjusted to order'],
     },
     oil: {
       name: 'Oil bead', sol: 'Oil-soluble bead', tag: 'OIL BEAD',
@@ -171,17 +156,14 @@ const en: BeadsDict = {
     sizeHint: 'Size standards are in preparation. Tell us the direction you want and we will fix it in consultation.',
     hardOpts: { a: 'Soft', b: 'Medium', c: 'Firm', tbd: 'Decide in consultation' },
     hardHint: 'Hardness standards are in preparation. Tell us the direction you want and we will fix it in consultation.',
-    supplyOpts: { supplied: 'Customer-supplied', none: 'Not used', consult: 'Need advice' },
-    colorHint: 'Colorants are supplied by the customer as the default.',
     previewColor: 'Pick a target color',
     brightness: 'Brightness', darker: 'Darker', lighter: 'Lighter', colorGroup: 'Colors', grayGroup: 'Neutrals', clear: 'Clear', colorRef: 'Target color (reference)',
     families: ['Red', 'Orange', 'Yellow', 'Green', 'Mint', 'Blue', 'Violet', 'Pink', 'Neutral'], tones: ['Light tone', 'Vivid tone', 'Deep tone'],
     hexInput: 'Enter a color code', addCand: 'Add to shortlist', cands: 'Color shortlist', candHint: 'Keep up to three colors you want to compare.', remove: 'Remove',
-    previewColorNote: 'The selected color code is sent as a reference. The real color is matched with your supplied colorant.',
-    activeHint: 'Active ingredients are also supplied by the customer as the default.',
-    activePlaceholder: 'Other ingredient you plan to supply (optional)',
+    previewColorNote: 'The selected color code is sent as a reference. The actual color is agreed in the consultation meeting.',
+    activePlaceholder: 'Other ingredient you have in mind (optional)',
     activeNote: { agar: 'The agar bead is water-soluble and can carry a wide range of water-soluble actives.', oil: 'The oil bead is oil-soluble and can carry a wide range of oil-soluble actives.' },
-    activeExample: 'Example ingredients by area. Select what you plan to supply and we will confirm feasibility in the meeting.',
+    activeExample: 'Example ingredients by area. Select the ones you have in mind and we will discuss them in the meeting.',
     activeAreas: {
       agar: [
         { area: 'Moisturizing', items: ['Hyaluronic acid', 'Panthenol', 'Betaine', 'Glycerin'] },
@@ -208,21 +190,12 @@ const en: BeadsDict = {
     summary: 'Request spec', code: 'Spec code', next: 'Book a meeting with this spec',
     colors: ['Clear', 'Rose', 'Coral', 'Amber', 'Yellow', 'Green', 'Mint', 'Blue', 'Violet'],
   },
-  supply: {
-    eyebrow: 'SUPPLIED MATERIALS', title: 'Colorants and actives are customer-supplied',
-    body: 'We make the beads with the colorant and active ingredient you choose, so your concept and ingredient list stay exactly as you define them.',
-    items: [
-      { title: 'Colorant', body: 'Send the colorant for the shade you want and we match the bead color with it.' },
-      { title: 'Active ingredient', body: 'Send the active to be carried in the bead; we check that it can be applied before starting.' },
-      { title: 'Size · Hardness', body: 'Standards are in preparation. For now we take your target in consultation and fix it with samples.' },
-    ],
-  },
   process: {
     eyebrow: 'PROCESS', title: 'How it works',
     steps: [
       { title: 'Configure', body: 'Choose the type and target conditions, then book a meeting' },
       { title: 'Consultation meeting', body: 'Spec and schedule agreed, quotation provided' },
-      { title: 'Sampling', body: 'Samples made after your materials arrive, then revised' },
+      { title: 'Sampling', body: 'Samples made to the agreed spec, then revised' },
       { title: 'Application test', body: 'Checked in your own formula' },
       { title: 'Production · Delivery', body: 'Produced to the confirmed spec' },
     ],
@@ -245,7 +218,7 @@ const zh: BeadsDict = {
   hero: {
     badge: 'CUSTOM BEADS',
     title: ['按需定制的', '化妆品用微珠'],
-    body: '琼脂微珠与油珠可按类型、粒径、硬度、颜色自行配置后预约洽谈。色素与功效原料由客户提供。',
+    body: '琼脂微珠与油珠可按类型、粒径、硬度、颜色自行配置后预约洽谈。',
     cta1: '开始配置', cta2: '预约洽谈',
   },
   types: {
@@ -254,7 +227,7 @@ const zh: BeadsDict = {
     agar: {
       name: '琼脂微珠', sol: '水溶性微珠', tag: 'AGAR BEAD',
       body: '以琼脂为基材制成的凝胶型微珠。在剂型中保持形态，使用时揉开。',
-      points: ['可载入水溶性功效原料', '使用客供色素呈色', '粒径与硬度按需调整'],
+      points: ['可载入水溶性功效原料', '按期望颜色呈色', '粒径与硬度按需调整'],
     },
     oil: {
       name: '油珠', sol: '油溶性微珠', tag: 'OIL BEAD',
@@ -272,17 +245,14 @@ const zh: BeadsDict = {
     sizeHint: '粒径标准正在准备中。请告知期望方向，沟通时确定。',
     hardOpts: { a: '偏软', b: '中等', c: '偏硬', tbd: '沟通后确定' },
     hardHint: '硬度标准正在准备中。请告知期望方向，沟通时确定。',
-    supplyOpts: { supplied: '客户提供', none: '不使用', consult: '需要咨询' },
-    colorHint: '色素默认由客户提供。',
     previewColor: '选择期望颜色',
     brightness: '明度调节', darker: '更深', lighter: '更亮', colorGroup: '彩色', grayGroup: '无彩色', clear: '无色', colorRef: '期望颜色（参考）',
     families: ['红色', '橙色', '黄色', '绿色', '薄荷', '蓝色', '紫色', '粉色', '无彩色'], tones: ['浅色调', '鲜艳色调', '深色调'],
     hexInput: '直接输入色号', addCand: '加入候选', cands: '候选颜色', candHint: '最多可保存3个想要比较的颜色。', remove: '删除',
-    previewColorNote: '所选色号将作为参考一并提交，实际颜色以客供色素调配为准。',
-    activeHint: '功效原料同样默认由客户提供。',
-    activePlaceholder: '其他计划提供的原料名称（选填）',
+    previewColorNote: '所选色号将作为参考一并提交，实际颜色将在洽谈时协商。',
+    activePlaceholder: '其他期望的原料名称（选填）',
     activeNote: { agar: '琼脂微珠为水溶性微珠，可载入多种水溶性功效原料。', oil: '油珠为油溶性微珠，可载入多种油溶性功效原料。' },
-    activeExample: '以下为各功效方向的原料示例。请选择计划提供的原料，可行性将在洽谈时确认。',
+    activeExample: '以下为各功效方向的原料示例。请选择期望的原料，将在洽谈时协商。',
     activeAreas: {
       agar: [
         { area: '保湿', items: ['透明质酸', '泛醇', '甜菜碱', '甘油'] },
@@ -309,21 +279,12 @@ const zh: BeadsDict = {
     summary: '需求规格', code: '规格代码', next: '以此规格预约洽谈',
     colors: ['无色', '玫瑰', '珊瑚', '琥珀', '黄色', '绿色', '薄荷', '蓝色', '紫色'],
   },
-  supply: {
-    eyebrow: 'SUPPLIED MATERIALS', title: '色素与功效原料由客户提供',
-    body: '使用客户指定的色素与功效原料制作微珠，产品概念与成分标示可完全按客户标准保持。',
-    items: [
-      { title: '色素', body: '提供所需颜色的色素，我们以该色素调配微珠颜色。' },
-      { title: '功效原料', body: '提供需载入微珠的功效原料，确认可行性后开始制作。' },
-      { title: '粒径 · 硬度', body: '标准正在准备中。目前在沟通中确认期望条件，并通过样品确定。' },
-    ],
-  },
   process: {
     eyebrow: 'PROCESS', title: '合作流程',
     steps: [
       { title: '配置规格', body: '选择类型与期望条件并预约洽谈' },
       { title: '洽谈会议', body: '确认规格与日程并提供报价' },
-      { title: '样品制作', body: '收到客供原料后打样并反复调整' },
+      { title: '样品制作', body: '按协商规格打样并反复调整' },
       { title: '应用测试', body: '加入客户剂型中确认' },
       { title: '量产 · 交付', body: '按确定规格生产' },
     ],
