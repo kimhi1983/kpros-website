@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useLang } from '../../i18n';
 import { BEADS, type BeadType, type Level3, type Supply } from '../../beads.i18n';
 import BeadVisual from './BeadVisual';
-import HexColorPicker, { cellColor } from './HexColorPicker';
+import HexColorPicker, { cellColor, classify, hexToRgb } from './HexColorPicker';
 
 const field = 'h-[46px] px-3.5 rounded-[10px] border border-[#C9C4B8] bg-white text-[15px] outline-none focus:border-forest w-full';
 const LEVELS: Level3[] = ['a', 'b', 'c', 'tbd'];
@@ -61,6 +61,8 @@ const BeadsPage: React.FC = () => {
   const [hard, setHard] = useState<Level3>('b');
   const [color, setColor] = useState(() => cellColor(3, -4, 1));
   const [brightness, setBrightness] = useState(1);
+  const [cands, setCands] = useState<string[]>([]);
+  const [hexText, setHexText] = useState('');
   const CLEAR = '#E9ECE6';
   const isClear = color === CLEAR;
   const [colorSupply, setColorSupply] = useState<Supply>('supplied');
@@ -84,14 +86,15 @@ const BeadsPage: React.FC = () => {
       [d.builder.steps.size, d.builder.sizeOpts[size] + (sizeNote.trim() ? ` (${sizeNote.trim()})` : '')],
       [d.builder.steps.hardness, d.builder.hardOpts[hard]],
       [d.builder.steps.color, d.builder.supplyOpts[colorSupply]],
-      [d.builder.colorRef, isClear ? d.builder.clear : color],
+      [d.builder.colorRef, isClear ? d.builder.clear : `${color} · ${d.builder.families[classify(color).family]}`],
+      ...(cands.length ? [[d.builder.cands, cands.join(', ')] as [string, string]] : []),
       [d.builder.steps.active, d.builder.supplyOpts[activeSupply] + (activeName.trim() ? ` (${activeName.trim()})` : '')],
     ];
     if (type === 'oil') out.push([d.builder.steps.oil, oil.trim() || '—']);
     out.push([d.builder.steps.use, (uses.map((i) => d.builder.useOpts[i]).join(', ') || '—') + (qty.trim() ? ` / ${qty.trim()}` : '')]);
     return out;
   };
-  const shown = useMemo(() => rows(t), [t, type, size, sizeNote, hard, color, colorSupply, activeSupply, activeName, oil, uses, qty]);
+  const shown = useMemo(() => rows(t), [t, type, size, sizeNote, hard, color, cands, colorSupply, activeSupply, activeName, oil, uses, qty]);
 
   const toggleUse = (i: number) => setUses((u) => (u.includes(i) ? u.filter((x) => x !== i) : [...u, i]));
   const setF = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -116,7 +119,7 @@ const BeadsPage: React.FC = () => {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ company: form.company, name: form.name, email: form.email, type: `비드 상담 미팅 ${code}`, message, website: form.website, t: opened, color: isClear ? '' : color, image }),
+        body: JSON.stringify({ company: form.company, name: form.name, email: form.email, type: `비드 상담 미팅 ${code}`, message, website: form.website, t: opened, color: isClear ? '' : color, colors: cands, image }),
       });
       const data = await res.json().catch(() => ({ ok: false }));
       if (!res.ok || !data.ok) throw new Error('failed');
@@ -235,10 +238,41 @@ const BeadsPage: React.FC = () => {
                 <div className="flex flex-col gap-2 mt-1">
                   <span className="text-[13px] font-semibold">{t.builder.previewColor}</span>
                   <HexColorPicker value={color} onChange={setColor} brightness={brightness} onBrightness={setBrightness} brightnessLabel={t.builder.brightness} />
-                  <div className="flex items-center gap-3">
-                    <span className="w-9 h-9 rounded-full border border-[#C9C4B8]" style={{ background: color }} />
-                    <span className="font-inter text-[14px] font-bold">{isClear ? t.builder.clear : color}</span>
-                    <button type="button" onClick={() => setColor(CLEAR)} aria-pressed={isClear} className={`h-9 px-4 rounded-full border text-[13px] font-semibold transition ${isClear ? 'bg-ink text-white border-ink' : 'bg-white border-[#C9C4B8] hover:border-ink'}`}>{t.builder.clear}</button>
+                  <div className="flex flex-wrap items-center gap-4 p-4 rounded-2xl bg-ivory border border-line max-w-[520px]">
+                    <span className="w-16 h-16 rounded-2xl border border-[#C9C4B8] shrink-0" style={{ background: color }} />
+                    <div className="flex flex-col gap-0.5 min-w-[150px]">
+                      <strong className="font-inter text-[18px]">{isClear ? t.builder.clear : color}</strong>
+                      {!isClear && <span className="font-inter text-[13px] text-soft">RGB {hexToRgb(color).join(', ')}</span>}
+                      {!isClear && <span className="text-[13px] font-semibold text-forest">{t.builder.families[classify(color).family]} · {t.builder.tones[classify(color).tone]}</span>}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" disabled={isClear || cands.includes(color) || cands.length >= 3} onClick={() => setCands((c) => [...c, color])} className="h-9 px-4 rounded-full bg-ink text-white text-[13px] font-semibold disabled:opacity-40">{t.builder.addCand}</button>
+                      <button type="button" onClick={() => setColor(CLEAR)} aria-pressed={isClear} className={`h-9 px-4 rounded-full border text-[13px] font-semibold transition ${isClear ? 'bg-ink text-white border-ink' : 'bg-white border-[#C9C4B8] hover:border-ink'}`}>{t.builder.clear}</button>
+                    </div>
+                  </div>
+                  <label className="flex items-center gap-2 text-[13px] font-semibold">
+                    <span>{t.builder.hexInput}</span>
+                    <input
+                      className={`${field} !h-10 !w-[130px] font-inter`}
+                      placeholder="#RRGGBB" maxLength={7} value={hexText}
+                      onChange={(e) => { const v = e.target.value.trim(); setHexText(v); const h = v.startsWith('#') ? v : '#' + v; if (/^#[0-9a-fA-F]{6}$/.test(h)) setColor(h.toUpperCase()); }}
+                    />
+                  </label>
+                  <div className="flex flex-col gap-2">
+                    <span className="text-[13px] font-semibold">{t.builder.cands} <span className="font-normal text-soft">{t.builder.candHint}</span></span>
+                    {cands.length > 0 && (
+                      <ul className="flex flex-wrap gap-2">
+                        {cands.map((c) => (
+                          <li key={c} className="flex items-center gap-2 h-10 pl-1.5 pr-1 rounded-full border border-[#C9C4B8] bg-white">
+                            <button type="button" onClick={() => setColor(c)} className="flex items-center gap-2">
+                              <span className="w-7 h-7 rounded-full border border-[#C9C4B8]" style={{ background: c }} />
+                              <span className="font-inter text-[13px] font-bold">{c}</span>
+                            </button>
+                            <button type="button" onClick={() => setCands((x) => x.filter((v) => v !== c))} className="h-7 px-2.5 rounded-full text-[12px] text-soft hover:bg-line">{t.builder.remove}</button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                   <span className="text-[12px] text-soft">{t.builder.previewColorNote}</span>
                 </div>

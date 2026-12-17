@@ -10,7 +10,7 @@ interface Env {
   CONTACT_TO?: string;      // 수신 주소, 기본 kpros@kpros.kr
 }
 
-type Body = { company?: string; name?: string; email?: string; type?: string; message?: string; website?: string; t?: number; color?: string; image?: string };
+type Body = { company?: string; name?: string; email?: string; type?: string; message?: string; website?: string; t?: number; color?: string; colors?: string[]; image?: string };
 
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8' } });
@@ -35,6 +35,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
   // 비드 페이지 전용(선택): 희망 색상 코드와 미리보기 이미지(PNG data URL)
   const color = /^#[0-9a-fA-F]{6}$/.test(b.color || '') ? (b.color as string).toUpperCase() : '';
+  const extra = (Array.isArray(b.colors) ? b.colors : []).filter((c) => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c)).slice(0, 3).map((c) => c.toUpperCase());
+  const swatch = (c: string) => `<table cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:2px 0"><tr><td width="72" height="36" bgcolor="${c}" style="background:${c};border:1px solid #ccc">&nbsp;</td><td style="padding-left:10px"><b>${c}</b></td></tr></table>`;
   const m = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(b.image || '');
   const imageB64 = m && m[1].length <= 700000 ? m[1] : '';
 
@@ -50,7 +52,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 <tr><td style="color:#666">이메일</td><td><a href="mailto:${esc(email)}">${esc(email)}</a></td></tr>
 <tr><td style="color:#666">문의 유형</td><td>${esc(type)}</td></tr>
 <tr><td style="color:#666">접수</td><td>${esc(when)} · ${esc(ip)}</td></tr>
-${color ? `<tr><td style="color:#666">희망 색상</td><td><table cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td width="72" height="36" bgcolor="${color}" style="background:${color};border:1px solid #ccc">&nbsp;</td><td style="padding-left:10px"><b>${color}</b></td></tr></table></td></tr>` : ''}
+${color ? `<tr><td style="color:#666">희망 색상</td><td>${swatch(color)}</td></tr>` : ''}
+${extra.length ? `<tr><td style="color:#666;vertical-align:top">색상 후보</td><td>${extra.map(swatch).join('')}</td></tr>` : ''}
 </table>
 ${imageB64 ? '<p style="color:#666;margin:10px 0 0">미리보기 이미지는 첨부 파일(bead-preview.png)을 확인하세요.</p>' : ''}
 <hr style="border:0;border-top:1px solid #ddd;margin:14px 0">
