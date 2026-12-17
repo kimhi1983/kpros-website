@@ -26,7 +26,9 @@ function hash(i: number, j: number, k: number, s: number) {
 
 function layout(d: number, fill: number) {
   const r = d / 2;
-  const p = Math.min(1, fill / PACK);
+  // 벽 쪽에는 비드 중심이 들어갈 수 없으므로, 그만큼 안쪽을 더 채워 전체 부피 기준 함량을 맞춘다.
+  const usable = ((R - r) / R) ** 2 * ((LIQUID_H - d) / LIQUID_H);
+  const p = Math.min(1, fill / PACK / usable);
   const step = d / Math.SQRT2; // 면심입방 격자의 반 격자 간격
   const jitter = d * 0.32 * (1 - p);
   const cy = LIQUID_H / 2;
