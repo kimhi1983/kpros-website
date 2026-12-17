@@ -23,6 +23,7 @@ export type BeadsDict = {
     activeHint: string; activePlaceholder: string;
     oilHint: string; oilPlaceholder: string;
     useOpts: string[]; qty: string; qtyPlaceholder: string;
+    brightness: string; clear: string; colorRef: string;
     preview: string; previewNote: string; summary: string; code: string; next: string;
     colors: string[];
   };
@@ -70,8 +71,9 @@ const ko: BeadsDict = {
     hardHint: '경도 스탠다드는 준비 중입니다. 원하시는 방향을 알려 주시면 상담에서 확정합니다.',
     supplyOpts: { supplied: '고객사 사급', none: '사용 안 함', consult: '상담 필요' },
     colorHint: '색소는 고객사에서 사급해 주시는 것을 기준으로 진행합니다.',
-    previewColor: '미리보기 색상',
-    previewColorNote: '화면 확인용입니다. 실제 색상은 사급 색소로 맞춥니다.',
+    previewColor: '희망 색상 선택',
+    brightness: '밝기', clear: '무색', colorRef: '희망 색상(참고)',
+    previewColorNote: '선택한 색상 코드는 참고용으로 함께 접수됩니다. 실제 색상은 사급 색소로 맞춥니다.',
     activeHint: '효능 원료도 고객사 사급을 기준으로 진행합니다.',
     activePlaceholder: '사급 예정 원료명 (선택 입력)',
     oilHint: '비드에 담을 오일을 알려 주세요.',
@@ -148,8 +150,9 @@ const en: BeadsDict = {
     hardHint: 'Hardness standards are in preparation. Tell us the direction you want and we will fix it in consultation.',
     supplyOpts: { supplied: 'Customer-supplied', none: 'Not used', consult: 'Need advice' },
     colorHint: 'Colorants are supplied by the customer as the default.',
-    previewColor: 'Preview color',
-    previewColorNote: 'For on-screen reference only. The real color is matched with your supplied colorant.',
+    previewColor: 'Pick a target color',
+    brightness: 'Brightness', clear: 'Clear', colorRef: 'Target color (reference)',
+    previewColorNote: 'The selected color code is sent as a reference. The real color is matched with your supplied colorant.',
     activeHint: 'Active ingredients are also supplied by the customer as the default.',
     activePlaceholder: 'Ingredient you plan to supply (optional)',
     oilHint: 'Tell us which oil the bead should carry.',
@@ -226,8 +229,9 @@ const zh: BeadsDict = {
     hardHint: '硬度标准正在准备中。请告知期望方向，沟通时确定。',
     supplyOpts: { supplied: '客户提供', none: '不使用', consult: '需要咨询' },
     colorHint: '色素默认由客户提供。',
-    previewColor: '预览颜色',
-    previewColorNote: '仅供画面参考，实际颜色以客供色素调配为准。',
+    previewColor: '选择期望颜色',
+    brightness: '明度', clear: '无色', colorRef: '期望颜色（参考）',
+    previewColorNote: '所选色号将作为参考一并提交，实际颜色以客供色素调配为准。',
     activeHint: '功效原料同样默认由客户提供。',
     activePlaceholder: '计划提供的原料名称（选填）',
     oilHint: '请告知微珠中所含的油种。',

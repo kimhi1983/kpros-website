@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { useLang } from '../../i18n';
-import { BEADS, PREVIEW_COLORS, type BeadType, type Level3, type Supply } from '../../beads.i18n';
+import { BEADS, type BeadType, type Level3, type Supply } from '../../beads.i18n';
 import BeadVisual from './BeadVisual';
+import HexColorPicker, { cellColor } from './HexColorPicker';
 
 const field = 'h-[46px] px-3.5 rounded-[10px] border border-[#C9C4B8] bg-white text-[15px] outline-none focus:border-forest w-full';
 const LEVELS: Level3[] = ['a', 'b', 'c', 'tbd'];
@@ -40,7 +41,10 @@ const BeadsPage: React.FC = () => {
   const [size, setSize] = useState<Level3>('b');
   const [sizeNote, setSizeNote] = useState('');
   const [hard, setHard] = useState<Level3>('b');
-  const [colorIdx, setColorIdx] = useState(1);
+  const [color, setColor] = useState(() => cellColor(3, -4, 1));
+  const [brightness, setBrightness] = useState(1);
+  const CLEAR = '#E9ECE6';
+  const isClear = color === CLEAR;
   const [colorSupply, setColorSupply] = useState<Supply>('supplied');
   const [activeSupply, setActiveSupply] = useState<Supply>('supplied');
   const [activeName, setActiveName] = useState('');
@@ -53,7 +57,6 @@ const BeadsPage: React.FC = () => {
   const [opened] = useState(() => Date.now());
 
   const code = `${type === 'agar' ? 'AB' : 'OB'}-${SIZE_CODE[size]}-${HARD_CODE[hard]}`;
-  const color = PREVIEW_COLORS[colorIdx];
 
   // Rows shown on screen (current language) and rows sent by mail (always Korean, for the receiving team).
   const rows = (d: typeof t): [string, string][] => {
@@ -62,13 +65,14 @@ const BeadsPage: React.FC = () => {
       [d.builder.steps.size, d.builder.sizeOpts[size] + (sizeNote.trim() ? ` (${sizeNote.trim()})` : '')],
       [d.builder.steps.hardness, d.builder.hardOpts[hard]],
       [d.builder.steps.color, d.builder.supplyOpts[colorSupply]],
+      [d.builder.colorRef, isClear ? d.builder.clear : color],
       [d.builder.steps.active, d.builder.supplyOpts[activeSupply] + (activeName.trim() ? ` (${activeName.trim()})` : '')],
     ];
     if (type === 'oil') out.push([d.builder.steps.oil, oil.trim() || '—']);
     out.push([d.builder.steps.use, (uses.map((i) => d.builder.useOpts[i]).join(', ') || '—') + (qty.trim() ? ` / ${qty.trim()}` : '')]);
     return out;
   };
-  const shown = useMemo(() => rows(t), [t, type, size, sizeNote, hard, colorSupply, activeSupply, activeName, oil, uses, qty]);
+  const shown = useMemo(() => rows(t), [t, type, size, sizeNote, hard, color, colorSupply, activeSupply, activeName, oil, uses, qty]);
 
   const toggleUse = (i: number) => setUses((u) => (u.includes(i) ? u.filter((x) => x !== i) : [...u, i]));
   const setF = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -83,7 +87,7 @@ const BeadsPage: React.FC = () => {
     if (status === 'sending') return;
     setStatus('sending');
     const spec = rows(ko).map(([k, v]) => `${k}: ${v}`).join('\n');
-    const message = `[비드 커스터마이징 요청] ${ko.builder.code}: ${code}\n${spec}\n미리보기 색상: ${ko.builder.colors[colorIdx]}\n\n${form.message}`.trim();
+    const message = `[비드 커스터마이징 요청] ${ko.builder.code}: ${code}\n${spec}\n\n${form.message}`.trim();
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
@@ -206,19 +210,11 @@ const BeadsPage: React.FC = () => {
                 </div>
                 <div className="flex flex-col gap-2 mt-1">
                   <span className="text-[13px] font-semibold">{t.builder.previewColor}</span>
-                  <div className="flex flex-wrap gap-2.5">
-                    {PREVIEW_COLORS.map((c, i) => (
-                      <button
-                        key={c}
-                        type="button"
-                        title={t.builder.colors[i]}
-                        aria-label={t.builder.colors[i]}
-                        aria-pressed={colorIdx === i}
-                        onClick={() => setColorIdx(i)}
-                        className={`w-9 h-9 rounded-full border transition ${colorIdx === i ? 'ring-2 ring-offset-2 ring-ink border-transparent' : 'border-[#C9C4B8]'}`}
-                        style={{ background: c }}
-                      />
-                    ))}
+                  <HexColorPicker value={color} onChange={setColor} brightness={brightness} onBrightness={setBrightness} brightnessLabel={t.builder.brightness} />
+                  <div className="flex items-center gap-3">
+                    <span className="w-9 h-9 rounded-full border border-[#C9C4B8]" style={{ background: color }} />
+                    <span className="font-inter text-[14px] font-bold">{isClear ? t.builder.clear : color}</span>
+                    <button type="button" onClick={() => setColor(CLEAR)} aria-pressed={isClear} className={`h-9 px-4 rounded-full border text-[13px] font-semibold transition ${isClear ? 'bg-ink text-white border-ink' : 'bg-white border-[#C9C4B8] hover:border-ink'}`}>{t.builder.clear}</button>
                   </div>
                   <span className="text-[12px] text-soft">{t.builder.previewColorNote}</span>
                 </div>
