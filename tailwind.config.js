@@ -2,6 +2,8 @@
 export default {
   content: [
     "./index.html",
+    "./beads.html",
+    "./beads.tsx",
     "./App.tsx",
     "./main.tsx",
     "./i18n.ts",

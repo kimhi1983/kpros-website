@@ -9,7 +9,7 @@ export const LANGS: { code: Lang; label: string; html: string }[] = [
 ];
 
 type Dict = {
-  nav: { business: string; products: string; finished: string; lab: string; infra: string; coching: string; contact: string; cta: string };
+  nav: { business: string; products: string; finished: string; lab: string; infra: string; coching: string; beads: string; contact: string; cta: string };
   hero: { badge: string; title: string[]; body: string; cta1: string; cta2: string; imgAlt1: string; imgAlt2: string; imgAlt3: string };
   strip: { label: string };
   business: {
@@ -36,7 +36,7 @@ type Dict = {
 };
 
 const ko: Dict = {
-  nav: { business: '사업영역', products: '화장품 원료', finished: '화장품 완제품', lab: 'R&D 센터', infra: '규제·품질 지원', coching: 'COCHING CLUB', contact: '문의', cta: '견적·샘플 문의' },
+  nav: { business: '사업영역', products: '화장품 원료', finished: '화장품 완제품', lab: 'R&D 센터', infra: '규제·품질 지원', coching: 'COCHING CLUB', beads: '비드', contact: '문의', cta: '견적·샘플 문의' },
   strip: { label: '취급 화장품 원료 카테고리' },
   lab: {
     eyebrow: 'R&D CENTER', title: 'R&D 센터',
@@ -122,7 +122,7 @@ const ko: Dict = {
 };
 
 const en: Dict = {
-  nav: { business: 'Business', products: 'Ingredients', finished: 'Cosmetics', lab: 'R&D Center', infra: 'Regulatory', coching: 'COCHING', contact: 'Contact', cta: 'Get a quote' },
+  nav: { business: 'Business', products: 'Ingredients', finished: 'Cosmetics', lab: 'R&D Center', infra: 'Regulatory', coching: 'COCHING', beads: 'Beads', contact: 'Contact', cta: 'Get a quote' },
   strip: { label: 'Ingredient categories' },
   lab: {
     eyebrow: 'R&D CENTER', title: 'R&D Center',
@@ -208,7 +208,7 @@ const en: Dict = {
 };
 
 const zh: Dict = {
-  nav: { business: '业务领域', products: '化妆品原料', finished: '化妆品成品', lab: '研发中心', infra: '法规·品质支持', coching: 'COCHING CLUB', contact: '联系我们', cta: '询价·索样' },
+  nav: { business: '业务领域', products: '化妆品原料', finished: '化妆品成品', lab: '研发中心', infra: '法规·品质支持', coching: 'COCHING CLUB', beads: '微珠', contact: '联系我们', cta: '询价·索样' },
   strip: { label: '经营化妆品原料类别' },
   lab: {
     eyebrow: 'R&D CENTER', title: '研发中心',

@@ -15,6 +15,7 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       minify: true,
+      rollupOptions: { input: { main: path.resolve(__dirname, 'index.html'), beads: path.resolve(__dirname, 'beads.html') } },
       sourcemap: false
     },
     plugins: [react()],

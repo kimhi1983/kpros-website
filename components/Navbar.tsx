@@ -3,7 +3,7 @@ import { Menu, X } from 'lucide-react';
 import { LANGS, useLang } from '../i18n';
 import { SITE } from '../site.config';
 
-const Navbar: React.FC = () => {
+const Navbar: React.FC<{ base?: string; ctaHref?: string }> = ({ base = '', ctaHref = '#contact' }) => {
   const { t, lang, setLang } = useLang();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -16,13 +16,14 @@ const Navbar: React.FC = () => {
   }, []);
 
   const links = [
-    { href: '#business', label: t.nav.business },
-    { href: '#products', label: t.nav.products },
-    { href: '#finished', label: t.nav.finished },
-    { href: '#lab', label: t.nav.lab },
-    { href: '#support', label: t.nav.infra },
-    { href: '#coching', label: t.nav.coching },
-    { href: '#contact', label: t.nav.contact },
+    { href: `${base}#business`, label: t.nav.business },
+    { href: `${base}#products`, label: t.nav.products },
+    { href: `${base}#finished`, label: t.nav.finished },
+    { href: `${base}#lab`, label: t.nav.lab },
+    { href: `${base}#support`, label: t.nav.infra },
+    { href: `${base}#coching`, label: t.nav.coching },
+    { href: '/beads', label: t.nav.beads },
+    { href: `${base}#contact`, label: t.nav.contact },
   ];
 
   const company = lang === 'ko' ? SITE.companyKo : lang === 'zh' ? SITE.companyZh : SITE.companyEn;
@@ -30,7 +31,7 @@ const Navbar: React.FC = () => {
   return (
     <header className={`sticky top-0 z-50 bg-ivory/95 backdrop-blur border-b ${scrolled ? 'border-line' : 'border-transparent'} transition-colors`}>
       <div className="container-page flex items-center justify-between gap-4 h-16 md:h-20">
-        <a href="#hero" className="flex items-center gap-2.5 text-ink shrink-0" aria-label="KPROS">
+        <a href={base ? base : '#hero'} className="flex items-center gap-2.5 text-ink shrink-0" aria-label="KPROS">
           <img src="/logo/wordmark.png" alt="KPROS" className="h-[22px] md:h-6 w-auto" />
           <span className="hidden 2xl:inline text-[12px] text-soft tracking-[0.06em] whitespace-nowrap ml-1">{company}</span>
         </a>
@@ -55,7 +56,7 @@ const Navbar: React.FC = () => {
               </button>
             ))}
           </div>
-          <a href="#contact" className="hidden md:max-lg:inline-flex xl:inline-flex btn-primary !h-11 !px-5 !text-[14px] whitespace-nowrap">{t.nav.cta}</a>
+          <a href={ctaHref} className="hidden md:max-lg:inline-flex xl:inline-flex btn-primary !h-11 !px-5 !text-[14px] whitespace-nowrap">{t.nav.cta}</a>
           <button
             type="button"
             aria-label={open ? 'Close menu' : 'Open menu'}
@@ -74,7 +75,7 @@ const Navbar: React.FC = () => {
             {links.map((l) => (
               <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="py-3.5 text-[16px] font-medium border-b border-line last:border-0">{l.label}</a>
             ))}
-            <a href="#contact" onClick={() => setOpen(false)} className="btn-primary mt-3">{t.nav.cta}</a>
+            <a href={ctaHref} onClick={() => setOpen(false)} className="btn-primary mt-3">{t.nav.cta}</a>
           </div>
         </nav>
       )}

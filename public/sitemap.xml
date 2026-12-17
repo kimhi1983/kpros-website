@@ -9,4 +9,10 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://kproscorp.com/?lang=en"/>
     <xhtml:link rel="alternate" hreflang="zh" href="https://kproscorp.com/?lang=zh"/>
   </url>
+  <url>
+    <loc>https://kproscorp.com/beads</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>
