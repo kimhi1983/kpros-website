@@ -70,7 +70,8 @@ const BeadsPage: React.FC = () => {
   const toggleActive = (k: string) => setActiveSel((v) => (v.includes(k) ? v.filter((x) => x !== k) : [...v, k]));
   const changeType = (v: BeadType) => { if (v !== type) setActiveSel([]); setType(v); };
   const [oil, setOil] = useState('');
-  const [uses, setUses] = useState<number[]>([]);
+  const [uses, setUses] = useState<string[]>([]);
+  const [useName, setUseName] = useState('');
   const [qty, setQty] = useState('');
 
   const [form, setForm] = useState({ company: '', name: '', email: '', phone: '', date: '', message: '', website: '' });
@@ -94,12 +95,15 @@ const BeadsPage: React.FC = () => {
       })()],
     ];
     if (type === 'oil') out.push([d.builder.steps.oil, oil.trim() || '—']);
-    out.push([d.builder.steps.use, (uses.map((i) => d.builder.useOpts[i]).join(', ') || '—') + (qty.trim() ? ` / ${qty.trim()}` : '')]);
+    const forms = [...uses.map((k) => { const [a, i] = k.split(':').map(Number); return d.builder.useAreas[a]?.items[i]; }).filter(Boolean), ...(useName.trim() ? [useName.trim()] : [])];
+    out.push([d.builder.useLabel, forms.length ? forms.join(', ') : '—']);
+    out.push([d.builder.sample, d.builder.sampleFixed]);
+    out.push([d.builder.qty, qty.trim() || '—']);
     return out;
   };
-  const shown = useMemo(() => rows(t), [t, type, size, sizeNote, hard, color, cands, activeName, activeSel, oil, uses, qty]);
+  const shown = useMemo(() => rows(t), [t, type, size, sizeNote, hard, color, cands, activeName, activeSel, oil, uses, useName, qty]);
 
-  const toggleUse = (i: number) => setUses((u) => (u.includes(i) ? u.filter((x) => x !== i) : [...u, i]));
+  const toggleUse = (i: string) => setUses((u) => (u.includes(i) ? u.filter((x) => x !== i) : [...u, i]));
   const setF = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const onSubmit = async (e: React.FormEvent) => {
@@ -282,11 +286,40 @@ const BeadsPage: React.FC = () => {
                 </Step>
               )}
 
-              <Step n={type === 'oil' ? 7 : 6} title={t.builder.steps.use}>
-                <div className="flex flex-wrap gap-2">
-                  {t.builder.useOpts.map((u, i) => (<Chip key={u} active={uses.includes(i)} onClick={() => toggleUse(i)}>{u}</Chip>))}
+              <Step n={type === 'oil' ? 7 : 6} title={t.builder.steps.use} hint={t.builder.useNote}>
+                <div className="grid sm:grid-cols-2 2xl:grid-cols-3 gap-3">
+                  {t.builder.useAreas.map((g, a) => {
+                    const n = g.items.filter((_, i) => uses.includes(`${a}:${i}`)).length;
+                    return (
+                      <div key={g.area} className={`flex flex-col gap-3 p-4 rounded-2xl border transition ${n ? 'border-forest bg-forest-light' : 'border-line bg-ivory'}`}>
+                        <div className="flex items-center justify-between">
+                          <strong className="text-[15px]">{g.area}</strong>
+                          {n > 0 && <span className="font-inter text-[12px] font-bold w-6 h-6 inline-flex items-center justify-center rounded-full bg-forest text-white">{n}</span>}
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {g.items.map((it, i) => {
+                            const k = `${a}:${i}`;
+                            const on = uses.includes(k);
+                            return (
+                              <button key={it} type="button" aria-pressed={on} onClick={() => toggleUse(k)}
+                                className={`min-h-9 px-3 py-1.5 rounded-full border text-[13px] font-semibold text-left transition ${on ? 'bg-ink text-white border-ink' : 'bg-white text-ink border-[#C9C4B8] hover:border-ink'}`}>
+                                {it}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
-                <input className={`${field} max-w-[480px]`} placeholder={t.builder.qtyPlaceholder} aria-label={t.builder.qty} value={qty} onChange={(e) => setQty(e.target.value)} />
+                <input className={`${field} max-w-[480px]`} placeholder={t.builder.usePlaceholder} value={useName} onChange={(e) => setUseName(e.target.value)} />
+                <div className="grid sm:grid-cols-2 gap-3 max-w-[720px]">
+                  <div className="flex items-center justify-between gap-3 px-3.5 h-[46px] rounded-[10px] border border-line bg-ivory">
+                    <span className="text-[14px] text-soft">{t.builder.sample}</span>
+                    <strong className="text-[15px]">{t.builder.sampleFixed}</strong>
+                  </div>
+                  <input className={field} placeholder={t.builder.qtyPlaceholder} aria-label={t.builder.qty} value={qty} onChange={(e) => setQty(e.target.value)} />
+                </div>
               </Step>
             </div>
 

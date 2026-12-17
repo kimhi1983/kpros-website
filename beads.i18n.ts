@@ -21,7 +21,8 @@ export type BeadsDict = {
     activePlaceholder: string; activeNote: Record<BeadType, string>; activeExample: string;
     activeAreas: Record<BeadType, { area: string; items: string[] }[]>;
     oilHint: string; oilPlaceholder: string;
-    useOpts: string[]; qty: string; qtyPlaceholder: string;
+    useAreas: { area: string; items: string[] }[]; useLabel: string; useNote: string; usePlaceholder: string;
+    sample: string; sampleFixed: string; qty: string; qtyPlaceholder: string;
     brightness: string; darker: string; lighter: string; colorGroup: string; grayGroup: string; clear: string; colorRef: string; families: string[]; tones: string[]; hexInput: string; addCand: string; cands: string; candHint: string; remove: string;
     preview: string; previewNote: string; summary: string; code: string; next: string;
     colors: string[];
@@ -61,7 +62,7 @@ const ko: BeadsDict = {
   builder: {
     eyebrow: 'BUILD YOUR BEAD', title: '비드 직접 구성하기',
     body: '항목을 선택하면 오른쪽 미리보기와 요청 사양이 함께 바뀝니다.',
-    steps: { type: '비드 타입', size: '크기', hardness: '경도', color: '색상', active: '효능 원료', oil: '담는 오일', use: '적용 제형 · 예상 수량' },
+    steps: { type: '비드 타입', size: '크기', hardness: '경도', color: '색상', active: '효능 원료', oil: '담는 오일', use: "적용 제형 · 수량" },
     sizeOpts: { a: '작게', b: '중간', c: '크게', tbd: '상담 후 결정' },
     sizeNote: '희망 크기 (선택 입력, 예: 1.5mm)',
     sizeHint: '크기 스탠다드는 준비 중입니다. 원하시는 방향을 알려 주시면 상담에서 확정합니다.',
@@ -101,8 +102,16 @@ const ko: BeadsDict = {
     },
     oilHint: '비드에 담을 오일을 알려 주세요.',
     oilPlaceholder: '예: 호호바 오일, 스쿠알란 (선택 입력)',
-    useOpts: ['세럼·에센스', '젤', '크림', '클렌저', '바디', '헤어', '기타'],
-    qty: '예상 수량', qtyPlaceholder: '예: 샘플 500g, 양산 50kg (선택 입력)',
+    useAreas: [
+      { area: "스킨케어", items: ["토너·스킨", "에센스", "세럼", "앰플", "젤", "로션·에멀전", "크림", "수딩젤", "미스트", "아이크림"] },
+      { area: "마스크·팩", items: ["워시오프 팩", "슬리핑 마스크", "모델링 팩", "필오프 팩", "시트 마스크 에센스"] },
+      { area: "클렌징", items: ["클렌징 폼", "클렌징 젤", "클렌징 오일", "클렌징 워터", "클렌징 밤", "스크럽·필링"] },
+      { area: "바디", items: ["바디워시", "바디로션", "바디크림", "바디오일", "바디스크럽", "핸드크림", "핸드워시"] },
+      { area: "헤어·두피", items: ["샴푸", "트리트먼트", "헤어 에센스", "헤어 오일", "헤어 팩", "두피 토닉"] },
+      { area: "메이크업·선케어", items: ["쿠션·파운데이션", "프라이머·베이스", "립 제품", "선크림", "선젤"] },
+    ],
+    useLabel: "적용 제형", useNote: "비드를 적용할 제형을 선택해 주세요. 여러 개 선택할 수 있습니다.", usePlaceholder: "그 밖의 제형 (선택 입력)",
+    sample: "샘플 수량", sampleFixed: "100g 고정", qty: "예상 양산 수량", qtyPlaceholder: "예상 양산 수량 (선택 입력)",
     preview: '미리보기', previewNote: '실제 제품과 다를 수 있는 예시 이미지입니다.',
     summary: '요청 사양', code: '사양 코드', next: '이 사양으로 상담 미팅 신청',
     colors: ['무색', '로즈', '코랄', '앰버', '옐로', '그린', '민트', '블루', '바이올렛'],
@@ -156,7 +165,7 @@ const en: BeadsDict = {
   builder: {
     eyebrow: 'BUILD YOUR BEAD', title: 'Build your bead',
     body: 'Each choice updates the preview and the request spec on the right.',
-    steps: { type: 'Bead type', size: 'Size', hardness: 'Hardness', color: 'Color', active: 'Active ingredient', oil: 'Oil inside', use: 'Application · Expected quantity' },
+    steps: { type: 'Bead type', size: 'Size', hardness: 'Hardness', color: 'Color', active: 'Active ingredient', oil: 'Oil inside', use: "Application · Quantity" },
     sizeOpts: { a: 'Small', b: 'Medium', c: 'Large', tbd: 'Decide in consultation' },
     sizeNote: 'Preferred size (optional, e.g. 1.5 mm)',
     sizeHint: 'Size standards are in preparation. Tell us the direction you want and we will fix it in consultation.',
@@ -196,8 +205,16 @@ const en: BeadsDict = {
     },
     oilHint: 'Tell us which oil the bead should carry.',
     oilPlaceholder: 'e.g. jojoba oil, squalane (optional)',
-    useOpts: ['Serum · Essence', 'Gel', 'Cream', 'Cleanser', 'Body', 'Hair', 'Other'],
-    qty: 'Expected quantity', qtyPlaceholder: 'e.g. 500 g sample, 50 kg production (optional)',
+    useAreas: [
+      { area: "Skincare", items: ["Toner", "Essence", "Serum", "Ampoule", "Gel", "Lotion · Emulsion", "Cream", "Soothing gel", "Mist", "Eye cream"] },
+      { area: "Masks · Packs", items: ["Wash-off pack", "Sleeping mask", "Modeling pack", "Peel-off pack", "Sheet mask essence"] },
+      { area: "Cleansing", items: ["Cleansing foam", "Cleansing gel", "Cleansing oil", "Cleansing water", "Cleansing balm", "Scrub · Peeling"] },
+      { area: "Body", items: ["Body wash", "Body lotion", "Body cream", "Body oil", "Body scrub", "Hand cream", "Hand wash"] },
+      { area: "Hair · Scalp", items: ["Shampoo", "Treatment", "Hair essence", "Hair oil", "Hair pack", "Scalp tonic"] },
+      { area: "Makeup · Sun care", items: ["Cushion · Foundation", "Primer · Base", "Lip products", "Sun cream", "Sun gel"] },
+    ],
+    useLabel: "Application", useNote: "Select the formulations the beads will go into. You can pick more than one.", usePlaceholder: "Other formulation (optional)",
+    sample: "Sample quantity", sampleFixed: "Fixed at 100 g", qty: "Expected production quantity", qtyPlaceholder: "Expected production quantity (optional)",
     preview: 'Preview', previewNote: 'Illustration only; the actual product may differ.',
     summary: 'Request spec', code: 'Spec code', next: 'Book a meeting with this spec',
     colors: ['Clear', 'Rose', 'Coral', 'Amber', 'Yellow', 'Green', 'Mint', 'Blue', 'Violet'],
@@ -251,7 +268,7 @@ const zh: BeadsDict = {
   builder: {
     eyebrow: 'BUILD YOUR BEAD', title: '自行配置微珠',
     body: '选择各项后，右侧预览与需求规格会同步更新。',
-    steps: { type: '微珠类型', size: '粒径', hardness: '硬度', color: '颜色', active: '功效原料', oil: '所含油分', use: '应用剂型 · 预计数量' },
+    steps: { type: '微珠类型', size: '粒径', hardness: '硬度', color: '颜色', active: '功效原料', oil: '所含油分', use: "应用剂型 · 数量" },
     sizeOpts: { a: '小', b: '中', c: '大', tbd: '沟通后确定' },
     sizeNote: '期望粒径（选填，例：1.5mm）',
     sizeHint: '粒径标准正在准备中。请告知期望方向，沟通时确定。',
@@ -291,8 +308,16 @@ const zh: BeadsDict = {
     },
     oilHint: '请告知微珠中所含的油种。',
     oilPlaceholder: '例：荷荷巴油、角鲨烷（选填）',
-    useOpts: ['精华', '凝胶', '面霜', '洁面', '身体护理', '头发护理', '其他'],
-    qty: '预计数量', qtyPlaceholder: '例：样品 500g，量产 50kg（选填）',
+    useAreas: [
+      { area: "护肤", items: ["爽肤水", "精华露", "精华液", "安瓶", "凝胶", "乳液", "面霜", "舒缓凝胶", "喷雾", "眼霜"] },
+      { area: "面膜", items: ["水洗式面膜", "睡眠面膜", "软膜", "撕拉式面膜", "贴片面膜精华"] },
+      { area: "洁面", items: ["洁面泡沫", "洁面凝胶", "卸妆油", "卸妆水", "卸妆膏", "磨砂 · 去角质"] },
+      { area: "身体护理", items: ["沐浴露", "身体乳", "身体霜", "身体油", "身体磨砂", "护手霜", "洗手液"] },
+      { area: "头发 · 头皮", items: ["洗发水", "护发素", "护发精华", "护发油", "发膜", "头皮滋养液"] },
+      { area: "彩妆 · 防晒", items: ["气垫 · 粉底", "妆前乳 · 底妆", "唇部产品", "防晒霜", "防晒凝胶"] },
+    ],
+    useLabel: "应用剂型", useNote: "请选择微珠要应用的剂型，可多选。", usePlaceholder: "其他剂型（选填）",
+    sample: "样品数量", sampleFixed: "固定 100g", qty: "预计量产数量", qtyPlaceholder: "预计量产数量（选填）",
     preview: '预览', previewNote: '示意图，可能与实际产品有差异。',
     summary: '需求规格', code: '规格代码', next: '以此规格预约洽谈',
     colors: ['无色', '玫瑰', '珊瑚', '琥珀', '黄色', '绿色', '薄荷', '蓝色', '紫色'],
