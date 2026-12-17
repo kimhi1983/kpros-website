@@ -8,8 +8,8 @@ export type BeadsDict = {
   hero: { badge: string; title: string[]; body: string; cta1: string; cta2: string };
   types: {
     eyebrow: string; title: string; body: string;
-    agar: { name: string; sol: string; tag: string; body: string; points: string[] };
-    oil: { name: string; sol: string; tag: string; body: string; points: string[] };
+    agar: { name: string; tag: string; body: string; points: string[] };
+    oil: { name: string; tag: string; body: string; points: string[] };
     pick: string;
   };
   builder: {
@@ -47,14 +47,14 @@ const ko: BeadsDict = {
     eyebrow: 'BEAD TYPES', title: '두 가지 비드',
     body: '제형과 연출하려는 사용감에 맞춰 타입을 선택합니다.',
     agar: {
-      name: '아가 비드', sol: '수용성 비드', tag: 'AGAR BEAD',
+      name: '아가 비드', tag: 'AGAR BEAD',
       body: '한천(아가)을 기반으로 만든 겔 타입 비드입니다. 제형 안에서 형태를 유지하다가 바를 때 문질러 풀어 주는 방식으로 사용합니다.',
-      points: ['수용성 효능 원료 적용', '원하는 색상 연출', '크기·경도 맞춤 조정'],
+      points: ['다양한 효능 원료 적용', '원하는 색상 연출', '크기·경도 맞춤 조정'],
     },
     oil: {
-      name: '오일비드', sol: '유용성 비드', tag: 'OIL BEAD',
+      name: '오일비드', tag: 'OIL BEAD',
       body: '오일을 담아 만든 비드입니다. 투명 제형 안에서 오일 방울이 그대로 보이도록 연출할 수 있습니다.',
-      points: ['유용성 효능 원료 적용', '담는 오일 종류 협의', '크기·경도 맞춤 조정'],
+      points: ['다양한 효능 원료 적용', '담는 오일 종류 협의', '크기·경도 맞춤 조정'],
     },
     pick: '이 타입으로 구성하기',
   },
@@ -73,7 +73,7 @@ const ko: BeadsDict = {
     hexInput: '색상 코드 직접 입력', addCand: '후보에 추가', cands: '색상 후보', candHint: '비교해 보고 싶은 색을 3개까지 담을 수 있습니다.', remove: '삭제',
     previewColorNote: '선택한 색상 코드는 참고용으로 함께 접수됩니다. 실제 색상은 상담 미팅에서 협의합니다.',
     activePlaceholder: '그 밖의 희망 원료명 (선택 입력)',
-    activeNote: { agar: '아가 비드는 수용성 비드로, 수용성 효능 원료를 다양하게 담을 수 있습니다.', oil: '오일비드는 유용성 비드로, 유용성 효능 원료를 다양하게 담을 수 있습니다.' },
+    activeNote: { agar: '아가 비드에는 다양한 효능 원료를 담을 수 있습니다.', oil: '오일비드에는 다양한 효능 원료를 담을 수 있습니다.' },
     activeExample: '영역별 원료 예시입니다. 희망하시는 원료를 선택하시면 상담 미팅에서 협의합니다.',
     activeAreas: {
       agar: [
@@ -93,7 +93,7 @@ const ko: BeadsDict = {
         { area: "진정", items: ["비사보롤", "마데카식애씨드", "아시아틱애씨드", "티트리오일", "칼렌듈라오일", "카모마일오일"] },
         { area: "탄력", items: ["레티놀", "레티날", "레티닐팔미테이트", "하이드록시피나콜론레티노에이트", "바쿠치올"] },
         { area: "항산화", items: ["토코페롤(비타민E)", "토코페릴아세테이트", "유비퀴논(코엔자임Q10)", "아스타잔틴", "리코펜", "베타카로틴"] },
-        { area: "브라이트닝", items: ["아스코빌테트라이소팔미테이트", "아스코빌팔미테이트", "글라브리딘(유용성 감초추출물)"] },
+        { area: "브라이트닝", items: ["아스코빌테트라이소팔미테이트", "아스코빌팔미테이트", "글라브리딘"] },
         { area: "특수 식물 오일", items: ["로즈힙오일", "씨벅톤오일", "달맞이꽃오일", "보리지씨오일", "햄프씨드오일", "타마누오일"] },
         { area: "향 · 에센셜 오일", items: ["라벤더오일", "로즈마리오일", "페퍼민트오일", "유칼립투스오일", "오렌지껍질오일", "로즈오일"] },
         { area: "헤어 · 두피", items: ["아르간커넬오일", "동백오일", "피마자오일", "멘톨", "브로콜리씨오일"] },
@@ -142,14 +142,14 @@ const en: BeadsDict = {
     eyebrow: 'BEAD TYPES', title: 'Two bead types',
     body: 'Choose the type that fits your formula and the texture you want to show.',
     agar: {
-      name: 'Agar bead', sol: 'Water-soluble bead', tag: 'AGAR BEAD',
+      name: 'Agar bead', tag: 'AGAR BEAD',
       body: 'A gel-type bead made on an agar base. It keeps its shape in the formula and is rubbed in on application.',
-      points: ['Carries water-soluble actives', 'Color matched to your target', 'Size and hardness adjusted to order'],
+      points: ['Carries a wide range of actives', 'Color matched to your target', 'Size and hardness adjusted to order'],
     },
     oil: {
-      name: 'Oil bead', sol: 'Oil-soluble bead', tag: 'OIL BEAD',
+      name: 'Oil bead', tag: 'OIL BEAD',
       body: 'A bead that carries oil. In a clear formula the oil droplets stay visible as part of the look.',
-      points: ['Carries oil-soluble actives', 'Oil type agreed with you', 'Size and hardness adjusted to order'],
+      points: ['Carries a wide range of actives', 'Oil type agreed with you', 'Size and hardness adjusted to order'],
     },
     pick: 'Build with this type',
   },
@@ -168,7 +168,7 @@ const en: BeadsDict = {
     hexInput: 'Enter a color code', addCand: 'Add to shortlist', cands: 'Color shortlist', candHint: 'Keep up to three colors you want to compare.', remove: 'Remove',
     previewColorNote: 'The selected color code is sent as a reference. The actual color is agreed in the consultation meeting.',
     activePlaceholder: 'Other ingredient you have in mind (optional)',
-    activeNote: { agar: 'The agar bead is water-soluble and can carry a wide range of water-soluble actives.', oil: 'The oil bead is oil-soluble and can carry a wide range of oil-soluble actives.' },
+    activeNote: { agar: 'The agar bead can carry a wide range of actives.', oil: 'The oil bead can carry a wide range of actives.' },
     activeExample: 'Example ingredients by area. Select the ones you have in mind and we will discuss them in the meeting.',
     activeAreas: {
       agar: [
@@ -188,7 +188,7 @@ const en: BeadsDict = {
         { area: "Soothing", items: ["Bisabolol", "Madecassic acid", "Asiatic acid", "Tea tree oil", "Calendula oil", "Chamomile oil"] },
         { area: "Firming", items: ["Retinol", "Retinal", "Retinyl palmitate", "Hydroxypinacolone retinoate", "Bakuchiol"] },
         { area: "Antioxidant", items: ["Tocopherol (vitamin E)", "Tocopheryl acetate", "Ubiquinone (coenzyme Q10)", "Astaxanthin", "Lycopene", "Beta-carotene"] },
-        { area: "Brightening", items: ["Ascorbyl tetraisopalmitate", "Ascorbyl palmitate", "Glabridin (oil-soluble licorice extract)"] },
+        { area: "Brightening", items: ["Ascorbyl tetraisopalmitate", "Ascorbyl palmitate", "Glabridin"] },
         { area: "Specialty plant oils", items: ["Rosehip oil", "Sea buckthorn oil", "Evening primrose oil", "Borage seed oil", "Hemp seed oil", "Tamanu oil"] },
         { area: "Fragrance · Essential oils", items: ["Lavender oil", "Rosemary oil", "Peppermint oil", "Eucalyptus oil", "Orange peel oil", "Rose oil"] },
         { area: "Hair · Scalp", items: ["Argan kernel oil", "Camellia oil", "Castor oil", "Menthol", "Broccoli seed oil"] },
@@ -237,14 +237,14 @@ const zh: BeadsDict = {
     eyebrow: 'BEAD TYPES', title: '两种微珠',
     body: '根据剂型和想要呈现的使用感选择类型。',
     agar: {
-      name: '琼脂微珠', sol: '水溶性微珠', tag: 'AGAR BEAD',
+      name: '琼脂微珠', tag: 'AGAR BEAD',
       body: '以琼脂为基材制成的凝胶型微珠。在剂型中保持形态，使用时揉开。',
-      points: ['可载入水溶性功效原料', '按期望颜色呈色', '粒径与硬度按需调整'],
+      points: ['可载入多种功效原料', '按期望颜色呈色', '粒径与硬度按需调整'],
     },
     oil: {
-      name: '油珠', sol: '油溶性微珠', tag: 'OIL BEAD',
+      name: '油珠', tag: 'OIL BEAD',
       body: '包裹油分的微珠。在透明剂型中可直接呈现油滴的视觉效果。',
-      points: ['可载入油溶性功效原料', '所含油种可协商', '粒径与硬度按需调整'],
+      points: ['可载入多种功效原料', '所含油种可协商', '粒径与硬度按需调整'],
     },
     pick: '以此类型配置',
   },
@@ -263,7 +263,7 @@ const zh: BeadsDict = {
     hexInput: '直接输入色号', addCand: '加入候选', cands: '候选颜色', candHint: '最多可保存3个想要比较的颜色。', remove: '删除',
     previewColorNote: '所选色号将作为参考一并提交，实际颜色将在洽谈时协商。',
     activePlaceholder: '其他期望的原料名称（选填）',
-    activeNote: { agar: '琼脂微珠为水溶性微珠，可载入多种水溶性功效原料。', oil: '油珠为油溶性微珠，可载入多种油溶性功效原料。' },
+    activeNote: { agar: '琼脂微珠可载入多种功效原料。', oil: '油珠可载入多种功效原料。' },
     activeExample: '以下为各功效方向的原料示例。请选择期望的原料，将在洽谈时协商。',
     activeAreas: {
       agar: [
@@ -283,7 +283,7 @@ const zh: BeadsDict = {
         { area: "舒缓", items: ["红没药醇", "羟基积雪草酸", "积雪草酸", "茶树油", "金盏花油", "洋甘菊油"] },
         { area: "紧致", items: ["视黄醇", "视黄醛", "视黄醇棕榈酸酯", "羟基频哪酮视黄酸酯", "补骨脂酚"] },
         { area: "抗氧化", items: ["生育酚（维生素E）", "生育酚乙酸酯", "泛醌（辅酶Q10）", "虾青素", "番茄红素", "β-胡萝卜素"] },
-        { area: "提亮", items: ["抗坏血酸四异棕榈酸酯", "抗坏血酸棕榈酸酯", "光甘草定（油溶性甘草提取物）"] },
+        { area: "提亮", items: ["抗坏血酸四异棕榈酸酯", "抗坏血酸棕榈酸酯", "光甘草定"] },
         { area: "特色植物油", items: ["玫瑰果油", "沙棘油", "月见草油", "琉璃苣籽油", "火麻籽油", "琼崖海棠油"] },
         { area: "香氛 · 精油", items: ["薰衣草油", "迷迭香油", "薄荷油", "桉叶油", "橙皮油", "玫瑰油"] },
         { area: "头发 · 头皮", items: ["刺阿干树仁油", "山茶籽油", "蓖麻籽油", "薄荷醇", "西兰花籽油"] },

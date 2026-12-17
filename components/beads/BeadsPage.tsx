@@ -179,10 +179,7 @@ const BeadsPage: React.FC = () => {
                       className={`flex items-center gap-4 p-4 rounded-2xl border-[1.5px] text-left transition ${type === k ? 'border-forest bg-forest-light' : 'border-line bg-ivory hover:border-[#C9C4B8]'}`}
                     >
                       <BeadVisual type={k} size="c" color={k === 'agar' ? '#E58CA0' : '#E7A63A'} className="w-14 h-14 shrink-0" seed={k === 'agar' ? 3 : 5} />
-                      <span className="flex flex-col">
-                        <strong className="text-[16px]">{t.types[k].name}</strong>
-                        <span className="text-[13px] font-semibold text-forest">{t.types[k].sol}</span>
-                      </span>
+                      <strong className="text-[16px]">{t.types[k].name}</strong>
                     </button>
                   ))}
                 </div>
