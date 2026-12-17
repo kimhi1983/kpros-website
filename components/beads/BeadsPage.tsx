@@ -1,7 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, lazy, useMemo, useState } from 'react';
 import { useLang } from '../../i18n';
 import { BEADS, type BeadType, type Level3 } from '../../beads.i18n';
 import BeadVisual from './BeadVisual';
+
+const Bead3D = lazy(() => import('./Bead3D'));
 import HexColorPicker, { GRAYS, cellColor, classify, hexToRgb, shade } from './HexColorPicker';
 
 const field = 'h-[46px] px-3.5 rounded-[10px] border border-[#C9C4B8] bg-white text-[15px] outline-none focus:border-forest w-full';
@@ -29,6 +31,34 @@ const Step: React.FC<{ n: number; title: string; hint?: string; children: React.
   </div>
 );
 
+// 3D 미리보기 캔버스를 메일 첨부용 PNG로 만든다. 용량 제한을 넘으면 크기를 줄여 다시 만든다.
+function canvasToPng(src: HTMLCanvasElement): string {
+  for (const px of [480, 400, 320, 260]) {
+    const c = document.createElement('canvas');
+    c.width = px; c.height = Math.round(px * src.height / src.width);
+    const g = c.getContext('2d')!;
+    g.fillStyle = '#F6F4EE';
+    g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(src, 0, 0, c.width, c.height);
+    const url = c.toDataURL('image/png');
+    if (url.length < 690000) return url;
+  }
+  return '';
+}
+
+const Range: React.FC<{ label: string; value: number; min: number; max: number; step: number; unit: string; onChange: (v: number) => void; digits?: number }> = ({ label, value, min, max, step, unit, onChange, digits = 0 }) => (
+  <div className="flex flex-col gap-2.5 p-4 rounded-2xl border-2 border-ink bg-white w-full max-w-[560px]">
+    <div className="flex items-center justify-between">
+      <strong className="text-[14px]">{label}</strong>
+      <span className="font-inter text-[14px] font-bold px-2.5 py-0.5 rounded-full bg-ink text-white">{value.toFixed(digits)}{unit}</span>
+    </div>
+    <input type="range" className="bead-range" min={min} max={max} step={step} value={value} aria-label={label}
+      onChange={(e) => onChange(Number(e.target.value))}
+      style={{ background: `linear-gradient(to right, #1F5A3C ${((value - min) / (max - min)) * 100}%, #E4E1D8 ${((value - min) / (max - min)) * 100}%)` }} />
+    <div className="flex justify-between font-inter text-[12px] font-semibold text-soft"><span>{min.toFixed(digits)}{unit}</span><span>{max.toFixed(digits)}{unit}</span></div>
+  </div>
+);
+
 // Renders the on-screen SVG preview to a PNG data URL so it can travel with the request mail.
 async function svgToPng(svg: SVGSVGElement, px = 480): Promise<string> {
   const clone = svg.cloneNode(true) as SVGSVGElement;
@@ -53,8 +83,9 @@ const BeadsPage: React.FC = () => {
   const ko = BEADS.ko;
 
   const [type, setType] = useState<BeadType>('agar');
-  const [size, setSize] = useState<Level3>('b');
-  const [sizeNote, setSizeNote] = useState('');
+  const [sizeMm, setSizeMm] = useState(1);
+  const [fill, setFill] = useState(30);
+  const [no3d, setNo3d] = useState(false);
   const [hard, setHard] = useState<Level3>('b');
   const [baseColor, setBaseColor] = useState(() => cellColor(3, -4, 1));
   const [brightness, setBrightness] = useState(1);
@@ -84,7 +115,8 @@ const BeadsPage: React.FC = () => {
   const rows = (d: typeof t): [string, string][] => {
     const out: [string, string][] = [
       [d.builder.steps.type, type === 'agar' ? d.types.agar.name : d.types.oil.name],
-      [d.builder.steps.size, d.builder.sizeOpts[size] + (sizeNote.trim() ? ` (${sizeNote.trim()})` : '')],
+      [d.builder.steps.size, `${sizeMm.toFixed(1)}mm`],
+      [d.builder.steps.content, `${fill}%`],
       [d.builder.steps.hardness, d.builder.hardOpts[hard]],
       [d.builder.colorRef, isClear ? d.builder.clear : `${color} · ${d.builder.families[classify(color).family]}`],
       ...(cands.length ? [[d.builder.cands, cands.join(', ')] as [string, string]] : []),
@@ -101,7 +133,8 @@ const BeadsPage: React.FC = () => {
     out.push([d.builder.qty, qty.trim() || '—']);
     return out;
   };
-  const shown = useMemo(() => rows(t), [t, type, size, sizeNote, hard, color, cands, activeName, activeSel, oil, uses, useName, qty]);
+  const lvl: Level3 = sizeMm < 0.9 ? 'a' : sizeMm < 1.5 ? 'b' : 'c';
+  const shown = useMemo(() => rows(t), [t, type, sizeMm, fill, hard, color, cands, activeName, activeSel, oil, uses, useName, qty]);
 
   const toggleUse = (i: string) => setUses((u) => (u.includes(i) ? u.filter((x) => x !== i) : [...u, i]));
   const setF = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -114,8 +147,10 @@ const BeadsPage: React.FC = () => {
     const message = `[비드 상담 미팅 신청]\n${ko.request.phone}: ${form.phone}\n${ko.request.date}: ${form.date || '—'}\n${ko.request.method}: ${ko.request.methods[method]}\n\n${spec}\n\n${form.message}`.trim();
     let image = '';
     try {
+      const cv = document.querySelector<HTMLCanvasElement>('#bead-preview canvas');
       const svg = document.querySelector<SVGSVGElement>('#bead-preview svg');
-      if (svg) image = await svgToPng(svg);
+      if (cv) image = canvasToPng(cv);
+      else if (svg) image = await svgToPng(svg);
     } catch { /* 이미지 없이 접수 */ }
     try {
       const res = await fetch('/api/contact', {
@@ -190,19 +225,20 @@ const BeadsPage: React.FC = () => {
               </Step>
 
               <Step n={2} title={t.builder.steps.size} hint={t.builder.sizeHint}>
-                <div className="flex flex-wrap gap-2">
-                  {LEVELS.map((l) => (<Chip key={l} active={size === l} onClick={() => setSize(l)}>{t.builder.sizeOpts[l]}</Chip>))}
-                </div>
-                <input className={`${field} max-w-[360px]`} placeholder={t.builder.sizeNote} value={sizeNote} onChange={(e) => setSizeNote(e.target.value)} />
+                <Range label={t.builder.steps.size} value={sizeMm} min={0.5} max={2} step={0.1} unit="mm" digits={1} onChange={setSizeMm} />
               </Step>
 
-              <Step n={3} title={t.builder.steps.hardness} hint={t.builder.hardHint}>
+              <Step n={3} title={t.builder.steps.content} hint={t.builder.contentHint}>
+                <Range label={t.builder.steps.content} value={fill} min={10} max={60} step={5} unit="%" onChange={setFill} />
+              </Step>
+
+              <Step n={4} title={t.builder.steps.hardness} hint={t.builder.hardHint}>
                 <div className="flex flex-wrap gap-2">
                   {LEVELS.map((l) => (<Chip key={l} active={hard === l} onClick={() => setHard(l)}>{t.builder.hardOpts[l]}</Chip>))}
                 </div>
               </Step>
 
-              <Step n={4} title={t.builder.steps.color}>
+              <Step n={5} title={t.builder.steps.color}>
                 <div className="flex flex-col gap-2 mt-1">
                   <span className="text-[13px] font-semibold">{t.builder.previewColor}</span>
                   <HexColorPicker value={baseColor} onChange={(h) => setColor(h, true)} brightness={brightness} onBrightness={setBrightness} labels={{ color: t.builder.colorGroup, gray: t.builder.grayGroup, brightness: t.builder.brightness, darker: t.builder.darker, lighter: t.builder.lighter }}>
@@ -247,7 +283,7 @@ const BeadsPage: React.FC = () => {
                 </div>
               </Step>
 
-              <Step n={5} title={t.builder.steps.active}>
+              <Step n={6} title={t.builder.steps.active}>
                 <p className="text-[14px] font-semibold text-forest">{t.builder.activeNote[type]}</p>
                 <>
                     <p className="text-[13px] leading-[1.55] text-soft">{t.builder.activeExample}</p>
@@ -281,12 +317,12 @@ const BeadsPage: React.FC = () => {
               </Step>
 
               {type === 'oil' && (
-                <Step n={6} title={t.builder.steps.oil} hint={t.builder.oilHint}>
+                <Step n={7} title={t.builder.steps.oil} hint={t.builder.oilHint}>
                   <input className={`${field} max-w-[480px]`} placeholder={t.builder.oilPlaceholder} value={oil} onChange={(e) => setOil(e.target.value)} />
                 </Step>
               )}
 
-              <Step n={type === 'oil' ? 7 : 6} title={t.builder.steps.use} hint={t.builder.useNote}>
+              <Step n={type === 'oil' ? 8 : 7} title={t.builder.steps.use} hint={t.builder.useNote}>
                 <div className="grid sm:grid-cols-2 2xl:grid-cols-3 gap-3">
                   {t.builder.useAreas.map((g, a) => {
                     const n = g.items.filter((_, i) => uses.includes(`${a}:${i}`)).length;
@@ -328,8 +364,20 @@ const BeadsPage: React.FC = () => {
               <div className="flex items-center justify-between">
                 <span className="eyebrow">{t.builder.preview}</span>
               </div>
-              <div id="bead-preview" className="w-full max-w-[250px] 2xl:max-w-[360px] self-center"><BeadVisual type={type} size={size} color={color} className="w-full h-auto" /></div>
-              <p className="text-[12px] text-soft text-center -mt-2">{t.builder.previewNote}</p>
+              <div id="bead-preview" className="w-full max-w-[420px] 2xl:max-w-[520px] self-center">
+                {no3d ? (
+                  <BeadVisual type={type} size={lvl} color={color} className="w-full h-auto max-w-[300px] mx-auto" />
+                ) : (
+                  <Suspense fallback={<div className="w-full aspect-square" />}>
+                    <Bead3D type={type} sizeMm={sizeMm} fill={fill / 100} color={color} clear={isClear} onFail={() => setNo3d(true)} className="w-full aspect-square" />
+                  </Suspense>
+                )}
+              </div>
+              <div className="flex flex-wrap justify-center gap-2 -mt-2 font-inter text-[13px] font-bold">
+                <span className="px-3 py-1 rounded-full bg-ink text-white">{sizeMm.toFixed(1)}mm</span>
+                <span className="px-3 py-1 rounded-full bg-ink text-white">{fill}%</span>
+              </div>
+              <p className="text-[12px] leading-[1.6] text-soft text-center">{!no3d && <>{t.builder.dragHint}<br /></>}{t.builder.previewNote}</p>
               <div className="flex flex-col">
                 <strong className="text-[15px] pb-2 border-b border-ink">{t.builder.summary}</strong>
                 <dl className="flex flex-col">

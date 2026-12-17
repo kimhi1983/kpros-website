@@ -14,8 +14,8 @@ export type BeadsDict = {
   };
   builder: {
     eyebrow: string; title: string; body: string;
-    steps: { type: string; size: string; hardness: string; color: string; active: string; oil: string; use: string };
-    sizeOpts: Record<Level3, string>; sizeNote: string; sizeHint: string;
+    steps: { type: string; size: string; hardness: string; color: string; active: string; oil: string; use: string; content: string };
+    sizeHint: string; contentHint: string; dragHint: string;
     hardOpts: Record<Level3, string>; hardHint: string;
     previewColor: string; previewColorNote: string;
     activePlaceholder: string; activeNote: Record<BeadType, string>; activeExample: string;
@@ -62,10 +62,8 @@ const ko: BeadsDict = {
   builder: {
     eyebrow: 'BUILD YOUR BEAD', title: '비드 직접 구성하기',
     body: '항목을 선택하면 오른쪽 미리보기와 요청 사양이 함께 바뀝니다.',
-    steps: { type: '비드 타입', size: '크기', hardness: '경도', color: '색상', active: '효능 원료', oil: '담는 오일', use: "적용 제형 · 수량" },
-    sizeOpts: { a: '작게', b: '중간', c: '크게', tbd: '상담 후 결정' },
-    sizeNote: '희망 크기 (선택 입력, 예: 1.5mm)',
-    sizeHint: '크기 스탠다드는 준비 중입니다. 원하시는 방향을 알려 주시면 상담에서 확정합니다.',
+    steps: { type: '비드 타입', size: '크기', hardness: '경도', color: '색상', active: '효능 원료', oil: '담는 오일', use: "적용 제형 · 수량", content: '비드 함량' },
+    sizeHint: "0.5~2.0mm 범위에서 선택해 미리 볼 수 있습니다. 최종 크기는 상담에서 확정합니다.", contentHint: "제형에 들어가는 비드 비율을 10~60% 범위에서 미리 볼 수 있습니다. 최종 함량은 상담에서 확정합니다.", dragHint: "드래그하면 용기를 돌려 볼 수 있습니다.",
     hardOpts: { a: '부드럽게', b: '중간', c: '단단하게', tbd: '상담 후 결정' },
     hardHint: '경도 스탠다드는 준비 중입니다. 원하시는 방향을 알려 주시면 상담에서 확정합니다.',
     previewColor: '희망 색상 선택',
@@ -112,7 +110,7 @@ const ko: BeadsDict = {
     ],
     useLabel: "적용 제형", useNote: "비드를 적용할 제형을 선택해 주세요. 여러 개 선택할 수 있습니다.", usePlaceholder: "그 밖의 제형 (선택 입력)",
     sample: "샘플 수량", sampleFixed: "100g 고정", qty: "예상 양산 수량", qtyPlaceholder: "예상 양산 수량 (선택 입력)",
-    preview: '미리보기', previewNote: '실제 제품과 다를 수 있는 예시 이미지입니다.',
+    preview: '미리보기', previewNote: "안지름 20mm 유리 용기 기준 예시 화면이며, 실제 제품과 다를 수 있습니다.",
     summary: '요청 사양', code: '사양 코드', next: '이 사양으로 상담 미팅 신청',
     colors: ['무색', '로즈', '코랄', '앰버', '옐로', '그린', '민트', '블루', '바이올렛'],
   },
@@ -165,10 +163,8 @@ const en: BeadsDict = {
   builder: {
     eyebrow: 'BUILD YOUR BEAD', title: 'Build your bead',
     body: 'Each choice updates the preview and the request spec on the right.',
-    steps: { type: 'Bead type', size: 'Size', hardness: 'Hardness', color: 'Color', active: 'Active ingredient', oil: 'Oil inside', use: "Application · Quantity" },
-    sizeOpts: { a: 'Small', b: 'Medium', c: 'Large', tbd: 'Decide in consultation' },
-    sizeNote: 'Preferred size (optional, e.g. 1.5 mm)',
-    sizeHint: 'Size standards are in preparation. Tell us the direction you want and we will fix it in consultation.',
+    steps: { type: 'Bead type', size: 'Size', hardness: 'Hardness', color: 'Color', active: 'Active ingredient', oil: 'Oil inside', use: "Application · Quantity", content: 'Bead content' },
+    sizeHint: "Choose from 0.5 to 2.0 mm and preview it. The final size is fixed in consultation.", contentHint: "Preview the share of beads in the formulation from 10% to 60%. The final content is fixed in consultation.", dragHint: "Drag to rotate the container.",
     hardOpts: { a: 'Soft', b: 'Medium', c: 'Firm', tbd: 'Decide in consultation' },
     hardHint: 'Hardness standards are in preparation. Tell us the direction you want and we will fix it in consultation.',
     previewColor: 'Pick a target color',
@@ -215,7 +211,7 @@ const en: BeadsDict = {
     ],
     useLabel: "Application", useNote: "Select the formulations the beads will go into. You can pick more than one.", usePlaceholder: "Other formulation (optional)",
     sample: "Sample quantity", sampleFixed: "Fixed at 100 g", qty: "Expected production quantity", qtyPlaceholder: "Expected production quantity (optional)",
-    preview: 'Preview', previewNote: 'Illustration only; the actual product may differ.',
+    preview: 'Preview', previewNote: "Illustration based on a glass container with a 20 mm inner diameter; the actual product may differ.",
     summary: 'Request spec', code: 'Spec code', next: 'Book a meeting with this spec',
     colors: ['Clear', 'Rose', 'Coral', 'Amber', 'Yellow', 'Green', 'Mint', 'Blue', 'Violet'],
   },
@@ -268,10 +264,8 @@ const zh: BeadsDict = {
   builder: {
     eyebrow: 'BUILD YOUR BEAD', title: '自行配置微珠',
     body: '选择各项后，右侧预览与需求规格会同步更新。',
-    steps: { type: '微珠类型', size: '粒径', hardness: '硬度', color: '颜色', active: '功效原料', oil: '所含油分', use: "应用剂型 · 数量" },
-    sizeOpts: { a: '小', b: '中', c: '大', tbd: '沟通后确定' },
-    sizeNote: '期望粒径（选填，例：1.5mm）',
-    sizeHint: '粒径标准正在准备中。请告知期望方向，沟通时确定。',
+    steps: { type: '微珠类型', size: '粒径', hardness: '硬度', color: '颜色', active: '功效原料', oil: '所含油分', use: "应用剂型 · 数量", content: '微珠含量' },
+    sizeHint: "可在 0.5~2.0mm 范围内选择并预览。最终粒径在沟通时确定。", contentHint: "可在 10~60% 范围内预览微珠在剂型中的比例。最终含量在沟通时确定。", dragHint: "拖动可旋转容器。",
     hardOpts: { a: '偏软', b: '中等', c: '偏硬', tbd: '沟通后确定' },
     hardHint: '硬度标准正在准备中。请告知期望方向，沟通时确定。',
     previewColor: '选择期望颜色',
@@ -318,7 +312,7 @@ const zh: BeadsDict = {
     ],
     useLabel: "应用剂型", useNote: "请选择微珠要应用的剂型，可多选。", usePlaceholder: "其他剂型（选填）",
     sample: "样品数量", sampleFixed: "固定 100g", qty: "预计量产数量", qtyPlaceholder: "预计量产数量（选填）",
-    preview: '预览', previewNote: '示意图，可能与实际产品有差异。',
+    preview: '预览', previewNote: "以内径 20mm 玻璃容器为基准的示意画面，可能与实际产品有差异。",
     summary: '需求规格', code: '规格代码', next: '以此规格预约洽谈',
     colors: ['无色', '玫瑰', '珊瑚', '琥珀', '黄色', '绿色', '薄荷', '蓝色', '紫色'],
   },
