@@ -7,8 +7,6 @@ import HexColorPicker, { GRAYS, cellColor, classify, hexToRgb, shade } from './H
 const field = 'h-[46px] px-3.5 rounded-[10px] border border-[#C9C4B8] bg-white text-[15px] outline-none focus:border-forest w-full';
 const LEVELS: Level3[] = ['a', 'b', 'c', 'tbd'];
 const SUPPLIES: Supply[] = ['supplied', 'none', 'consult'];
-const SIZE_CODE: Record<Level3, string> = { a: 'S', b: 'M', c: 'L', tbd: 'X' };
-const HARD_CODE: Record<Level3, string> = { a: 'H1', b: 'H2', c: 'H3', tbd: 'HX' };
 
 const Chip: React.FC<{ active: boolean; onClick: () => void; children: React.ReactNode }> = ({ active, onClick, children }) => (
   <button
@@ -80,7 +78,6 @@ const BeadsPage: React.FC = () => {
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [opened] = useState(() => Date.now());
 
-  const code = `${type === 'agar' ? 'AB' : 'OB'}-${SIZE_CODE[size]}-${HARD_CODE[hard]}`;
 
   // Rows shown on screen (current language) and rows sent by mail (always Korean, for the receiving team).
   const rows = (d: typeof t): [string, string][] => {
@@ -112,7 +109,7 @@ const BeadsPage: React.FC = () => {
     if (status === 'sending') return;
     setStatus('sending');
     const spec = rows(ko).map(([k, v]) => `${k}: ${v}`).join('\n');
-    const message = `[비드 상담 미팅 신청] ${ko.builder.code}: ${code}\n${ko.request.phone}: ${form.phone}\n${ko.request.date}: ${form.date || '—'}\n${ko.request.method}: ${ko.request.methods[method]}\n\n${spec}\n\n${form.message}`.trim();
+    const message = `[비드 상담 미팅 신청]\n${ko.request.phone}: ${form.phone}\n${ko.request.date}: ${form.date || '—'}\n${ko.request.method}: ${ko.request.methods[method]}\n\n${spec}\n\n${form.message}`.trim();
     let image = '';
     try {
       const svg = document.querySelector<SVGSVGElement>('#bead-preview svg');
@@ -122,7 +119,7 @@ const BeadsPage: React.FC = () => {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ company: form.company, name: form.name, email: form.email, type: `비드 상담 미팅 ${code}`, message, website: form.website, t: opened, color: isClear ? '' : color, colors: cands, image }),
+        body: JSON.stringify({ company: form.company, name: form.name, email: form.email, type: `비드 상담 미팅 (${type === 'agar' ? ko.types.agar.name : ko.types.oil.name})`, message, website: form.website, t: opened, color: isClear ? '' : color, colors: cands, image }),
       });
       const data = await res.json().catch(() => ({ ok: false }));
       if (!res.ok || !data.ok) throw new Error('failed');
@@ -241,7 +238,7 @@ const BeadsPage: React.FC = () => {
                 <div className="flex flex-col gap-2 mt-1">
                   <span className="text-[13px] font-semibold">{t.builder.previewColor}</span>
                   <HexColorPicker value={baseColor} onChange={(h) => setColor(h, true)} brightness={brightness} onBrightness={setBrightness} labels={{ color: t.builder.colorGroup, gray: t.builder.grayGroup, brightness: t.builder.brightness, darker: t.builder.darker, lighter: t.builder.lighter }} />
-                  <div className="flex flex-wrap items-center gap-4 p-4 rounded-2xl bg-ivory border border-line max-w-[520px]">
+                  <div className="flex flex-wrap items-center gap-4 p-4 rounded-2xl bg-ivory border border-line max-w-[520px] 2xl:max-w-[640px]">
                     <span className="w-16 h-16 rounded-2xl border border-[#C9C4B8] shrink-0" style={{ background: color }} />
                     <div className="flex flex-col gap-0.5 min-w-[150px]">
                       <strong className="font-inter text-[18px]">{isClear ? t.builder.clear : color}</strong>
@@ -308,9 +305,8 @@ const BeadsPage: React.FC = () => {
             <aside className="lg:col-span-5 lg:sticky lg:top-28 flex flex-col gap-5 p-6 md:p-8 rounded-3xl bg-ivory border border-line">
               <div className="flex items-center justify-between">
                 <span className="eyebrow">{t.builder.preview}</span>
-                <span className="font-inter text-[13px] font-bold px-3 py-1 rounded-full bg-ink text-white">{code}</span>
               </div>
-              <div id="bead-preview" className="w-full max-w-[250px] self-center"><BeadVisual type={type} size={size} color={color} className="w-full h-auto" /></div>
+              <div id="bead-preview" className="w-full max-w-[250px] 2xl:max-w-[360px] self-center"><BeadVisual type={type} size={size} color={color} className="w-full h-auto" /></div>
               <p className="text-[12px] text-soft text-center -mt-2">{t.builder.previewNote}</p>
               <div className="flex flex-col">
                 <strong className="text-[15px] pb-2 border-b border-ink">{t.builder.summary}</strong>
@@ -378,7 +374,6 @@ const BeadsPage: React.FC = () => {
             <div className="lg:col-span-4 flex flex-col gap-4 p-6 md:p-7 rounded-3xl bg-ivory border border-line">
               <div className="flex items-center justify-between">
                 <strong className="text-[15px]">{t.request.spec}</strong>
-                <span className="font-inter text-[13px] font-bold px-3 py-1 rounded-full bg-ink text-white">{code}</span>
               </div>
               <dl className="flex flex-col">
                 {shown.map(([k, v]) => (

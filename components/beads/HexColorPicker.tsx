@@ -70,7 +70,7 @@ const HexColorPicker: React.FC<Props> = ({ value, onChange, brightness, onBright
   const full = isGray ? '#FF5A5A' : value;
 
   return (
-    <div className="flex flex-col gap-5 w-full max-w-[420px]">
+    <div className="flex flex-col gap-5 w-full max-w-[420px] 2xl:max-w-[560px]">
       {/* 컬러 */}
       <div className="flex flex-col gap-3 p-4 rounded-2xl border border-line bg-white">
         <div className="flex items-center justify-between h-6">

@@ -16,9 +16,11 @@ const Shell: React.FC = () => {
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <LangProvider>
-      <Shell />
-      <BeadsPage />
-      <Footer />
+      <div className="beads-wide">
+        <Shell />
+        <BeadsPage />
+        <Footer />
+      </div>
     </LangProvider>
   </React.StrictMode>,
 );

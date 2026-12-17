@@ -85,3 +85,8 @@ html[lang="zh-CN"] body {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 .bead-range:focus-visible { box-shadow: 0 0 0 3px rgba(31, 90, 60, 0.35); }
+
+/* 비드 페이지는 좌우 여백을 줄이고 화면을 넓게 쓴다 */
+.beads-wide .container-page {
+  max-width: 1720px;
+}
