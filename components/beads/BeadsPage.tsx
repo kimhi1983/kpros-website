@@ -69,6 +69,9 @@ const BeadsPage: React.FC = () => {
   const [colorSupply, setColorSupply] = useState<Supply>('supplied');
   const [activeSupply, setActiveSupply] = useState<Supply>('supplied');
   const [activeName, setActiveName] = useState('');
+  const [activeSel, setActiveSel] = useState<string[]>([]);   // "영역:항목" 인덱스 키
+  const toggleActive = (k: string) => setActiveSel((v) => (v.includes(k) ? v.filter((x) => x !== k) : [...v, k]));
+  const changeType = (v: BeadType) => { if (v !== type) setActiveSel([]); setType(v); };
   const [oil, setOil] = useState('');
   const [uses, setUses] = useState<number[]>([]);
   const [qty, setQty] = useState('');
@@ -88,19 +91,23 @@ const BeadsPage: React.FC = () => {
       [d.builder.steps.color, d.builder.supplyOpts[colorSupply]],
       [d.builder.colorRef, isClear ? d.builder.clear : `${color} · ${d.builder.families[classify(color).family]}`],
       ...(cands.length ? [[d.builder.cands, cands.join(', ')] as [string, string]] : []),
-      [d.builder.steps.active, d.builder.supplyOpts[activeSupply] + (activeName.trim() ? ` (${activeName.trim()})` : '')],
+      [d.builder.steps.active, activeSupply === 'none' ? d.builder.supplyOpts.none : d.builder.supplyOpts[activeSupply] + (() => {
+        const picked = activeSel.map((k) => { const [a, i] = k.split(':').map(Number); return d.builder.activeAreas[type][a]?.items[i]; }).filter(Boolean);
+        const all = [...picked, ...(activeName.trim() ? [activeName.trim()] : [])];
+        return all.length ? ` (${all.join(', ')})` : '';
+      })()],
     ];
     if (type === 'oil') out.push([d.builder.steps.oil, oil.trim() || '—']);
     out.push([d.builder.steps.use, (uses.map((i) => d.builder.useOpts[i]).join(', ') || '—') + (qty.trim() ? ` / ${qty.trim()}` : '')]);
     return out;
   };
-  const shown = useMemo(() => rows(t), [t, type, size, sizeNote, hard, color, cands, colorSupply, activeSupply, activeName, oil, uses, qty]);
+  const shown = useMemo(() => rows(t), [t, type, size, sizeNote, hard, color, cands, colorSupply, activeSupply, activeName, activeSel, oil, uses, qty]);
 
   const toggleUse = (i: number) => setUses((u) => (u.includes(i) ? u.filter((x) => x !== i) : [...u, i]));
   const setF = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const pickType = (v: BeadType) => {
-    setType(v);
+    changeType(v);
     document.getElementById('builder')?.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -174,7 +181,7 @@ const BeadsPage: React.FC = () => {
                 <BeadVisual type={k} size={k === 'agar' ? 'b' : 'c'} color={k === 'agar' ? '#E58CA0' : '#E7A63A'} className="w-[150px] h-[150px] shrink-0 self-center sm:self-start" seed={k === 'agar' ? 3 : 5} />
                 <div className="flex flex-col gap-3">
                   <span className="font-inter text-[12px] font-bold tracking-[0.14em] text-forest">{d.tag}</span>
-                  <h3 className="text-[22px] md:text-[24px] font-bold">{d.name}</h3>
+                  <h3 className="text-[22px] md:text-[24px] font-bold">{d.name} <span className="text-[15px] font-semibold text-forest align-middle ml-1">{d.sol}</span></h3>
                   <p className="text-[15px] leading-[1.65] text-muted">{d.body}</p>
                   <ul className="flex flex-col gap-2 text-[14px]">
                     {d.points.map((p) => (<li key={p} className="flex gap-2"><span className="text-forest">—</span>{p}</li>))}
@@ -204,14 +211,14 @@ const BeadsPage: React.FC = () => {
                     <button
                       key={k}
                       type="button"
-                      onClick={() => setType(k)}
+                      onClick={() => changeType(k)}
                       aria-pressed={type === k}
                       className={`flex items-center gap-4 p-4 rounded-2xl border-[1.5px] text-left transition ${type === k ? 'border-forest bg-forest-light' : 'border-line bg-ivory hover:border-[#C9C4B8]'}`}
                     >
                       <BeadVisual type={k} size="c" color={k === 'agar' ? '#E58CA0' : '#E7A63A'} className="w-14 h-14 shrink-0" seed={k === 'agar' ? 3 : 5} />
                       <span className="flex flex-col">
                         <strong className="text-[16px]">{t.types[k].name}</strong>
-                        <span className="font-inter text-[11px] font-bold tracking-[0.12em] text-soft">{t.types[k].tag}</span>
+                        <span className="text-[13px] font-semibold text-forest">{t.types[k].sol}</span>
                       </span>
                     </button>
                   ))}
@@ -280,11 +287,40 @@ const BeadsPage: React.FC = () => {
               </Step>
 
               <Step n={5} title={t.builder.steps.active} hint={t.builder.activeHint}>
+                <p className="text-[14px] font-semibold text-forest">{t.builder.activeNote[type]}</p>
                 <div className="flex flex-wrap gap-2">
                   {SUPPLIES.map((s) => (<Chip key={s} active={activeSupply === s} onClick={() => setActiveSupply(s)}>{t.builder.supplyOpts[s]}</Chip>))}
                 </div>
                 {activeSupply !== 'none' && (
-                  <input className={`${field} max-w-[480px]`} placeholder={t.builder.activePlaceholder} value={activeName} onChange={(e) => setActiveName(e.target.value)} />
+                  <>
+                    <p className="text-[13px] leading-[1.55] text-soft">{t.builder.activeExample}</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-3">
+                      {t.builder.activeAreas[type].map((g, a) => {
+                        const n = g.items.filter((_, i) => activeSel.includes(`${a}:${i}`)).length;
+                        return (
+                          <div key={g.area} className={`flex flex-col gap-3 p-4 rounded-2xl border transition ${n ? 'border-forest bg-forest-light' : 'border-line bg-ivory'}`}>
+                            <div className="flex items-center justify-between">
+                              <strong className="text-[15px]">{g.area}</strong>
+                              {n > 0 && <span className="font-inter text-[12px] font-bold w-6 h-6 inline-flex items-center justify-center rounded-full bg-forest text-white">{n}</span>}
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {g.items.map((it, i) => {
+                                const k = `${a}:${i}`;
+                                const on = activeSel.includes(k);
+                                return (
+                                  <button key={it} type="button" aria-pressed={on} onClick={() => toggleActive(k)}
+                                    className={`min-h-9 px-3 py-1.5 rounded-full border text-[13px] font-semibold text-left transition ${on ? 'bg-ink text-white border-ink' : 'bg-white text-ink border-[#C9C4B8] hover:border-ink'}`}>
+                                    {it}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <input className={`${field} max-w-[480px]`} placeholder={t.builder.activePlaceholder} value={activeName} onChange={(e) => setActiveName(e.target.value)} />
+                  </>
                 )}
               </Step>
 
