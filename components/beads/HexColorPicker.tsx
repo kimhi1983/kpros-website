@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 
-type Props = { value: string; onChange: (hex: string) => void; brightness: number; onBrightness: (v: number) => void; brightnessLabel: string };
+type Labels = { color: string; gray: string; brightness: string; darker: string; lighter: string };
+type Props = { value: string; onChange: (hex: string) => void; brightness: number; onBrightness: (v: number) => void; labels: Labels };
 
 const N = 7;       // rings around the centre: 169 cells
 const S = 13;      // cell radius in px
@@ -15,6 +16,8 @@ function hslToRgb(h: number, s: number, l: number): [number, number, number] {
   return [f(0), f(8), f(4)].map((v) => Math.round(v * 255)) as [number, number, number];
 }
 export const GRAYS = ['#FFFFFF', '#E6E6E6', '#CCCCCC', '#B3B3B3', '#999999', '#808080', '#666666', '#4D4D4D', '#333333', '#1A1A1A', '#000000'];
+
+export const shade = (hex: string, k: number) => toHex(hexToRgb(hex).map((v) => v * k));
 
 export function hexToRgb(hex: string): [number, number, number] {
   const n = parseInt(hex.slice(1), 16);
@@ -45,7 +48,7 @@ export function cellColor(q: number, r: number, brightness: number) {
   return toHex(rgb.map((v) => v * brightness));
 }
 
-const HexColorPicker: React.FC<Props> = ({ value, onChange, brightness, onBrightness, brightnessLabel }) => {
+const HexColorPicker: React.FC<Props> = ({ value, onChange, brightness, onBrightness, labels }) => {
   const cells = useMemo(() => {
     const out: { q: number; r: number; x: number; y: number }[] = [];
     for (let q = -N; q <= N; q++)
@@ -62,45 +65,72 @@ const HexColorPicker: React.FC<Props> = ({ value, onChange, brightness, onBright
   const W = S * SQ3 * (2 * N + 1) + 4;
   const H = S * (3 * N + 2) + 4;
 
+  const isGray = GRAYS.includes(value);
+  const pct = Math.round(brightness * 100);
+  const full = isGray ? '#FF5A5A' : value;
+
   return (
-    <div className="flex flex-col gap-3 w-full max-w-[400px]">
-      <div className="flex items-center gap-2 h-6 text-[13px] font-inter font-bold">
-        {hover && (<><span className="w-5 h-5 rounded border border-[#C9C4B8]" style={{ background: hover }} />{hover}<span className="font-medium text-soft">RGB {hexToRgb(hover).join(', ')}</span></>)}
+    <div className="flex flex-col gap-5 w-full max-w-[420px]">
+      {/* 컬러 */}
+      <div className="flex flex-col gap-3 p-4 rounded-2xl border border-line bg-white">
+        <div className="flex items-center justify-between h-6">
+          <strong className="text-[14px]">{labels.color}</strong>
+          <span className="flex items-center gap-2 text-[13px] font-inter font-bold">
+            {hover && (<><span className="w-5 h-5 rounded border border-[#C9C4B8]" style={{ background: hover }} />{hover}<span className="font-medium text-soft">RGB {hexToRgb(hover).join(', ')}</span></>)}
+          </span>
+        </div>
+        <svg viewBox={`${-W / 2} ${-H / 2} ${W} ${H}`} className="w-full h-auto" role="group">
+          {cells.map((c) => {
+            const hex = cellColor(c.q, c.r, brightness);
+            const base = cellColor(c.q, c.r, 1);
+            const on = base === value;
+            return (
+              <polygon
+                key={`${c.q},${c.r}`}
+                points={pts(c.x, c.y)}
+                fill={hex}
+                stroke={on ? '#15201B' : 'rgba(21,32,27,0.08)'}
+                strokeWidth={on ? 2.4 : 0.6}
+                role="button"
+                tabIndex={0}
+                aria-label={hex}
+                aria-pressed={on}
+                className="cursor-pointer outline-none hover:opacity-80 focus-visible:stroke-ink"
+                onClick={() => onChange(base)}
+                onMouseEnter={() => setHover(hex)}
+                onMouseLeave={() => setHover('')}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onChange(base); } }}
+              />
+            );
+          })}
+        </svg>
+
+        {/* 밝기 게이지 */}
+        <div className="flex flex-col gap-2 p-3.5 rounded-xl bg-ivory border border-line">
+          <div className="flex items-center justify-between">
+            <strong className="text-[14px]">{labels.brightness}</strong>
+            <span className="font-inter text-[14px] font-bold px-2.5 py-0.5 rounded-full bg-ink text-white">{pct}%</span>
+          </div>
+          <input
+            type="range" min={35} max={100} value={pct} aria-label={labels.brightness}
+            onChange={(e) => onBrightness(Number(e.target.value) / 100)}
+            className="bead-range"
+            style={{ background: `linear-gradient(to right, ${shade(full, 0.35)}, ${full})` }}
+          />
+          <div className="flex justify-between text-[12px] font-semibold text-soft"><span>{labels.darker}</span><span>{labels.lighter}</span></div>
+        </div>
       </div>
-      <svg viewBox={`${-W / 2} ${-H / 2} ${W} ${H}`} className="w-full h-auto" role="group">
-        {cells.map((c) => {
-          const hex = cellColor(c.q, c.r, brightness);
-          const on = hex === value;
-          return (
-            <polygon
-              key={`${c.q},${c.r}`}
-              points={pts(c.x, c.y)}
-              fill={hex}
-              stroke={on ? '#15201B' : 'rgba(21,32,27,0.08)'}
-              strokeWidth={on ? 2.4 : 0.6}
-              role="button"
-              tabIndex={0}
-              aria-label={hex}
-              aria-pressed={on}
-              className="cursor-pointer outline-none hover:opacity-80 focus-visible:stroke-ink"
-              onClick={() => onChange(hex)}
-              onMouseEnter={() => setHover(hex)}
-              onMouseLeave={() => setHover('')}
-              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onChange(hex); } }}
-            />
-          );
-        })}
-      </svg>
-      <div className="flex gap-1">
-        {GRAYS.map((g) => (
-          <button key={g} type="button" aria-label={g} aria-pressed={value === g} onClick={() => onChange(g)} onMouseEnter={() => setHover(g)} onMouseLeave={() => setHover('')}
-            className={`flex-1 h-7 rounded border ${value === g ? 'ring-2 ring-offset-1 ring-ink border-transparent' : 'border-[#C9C4B8]'}`} style={{ background: g }} />
-        ))}
+
+      {/* 무채색 */}
+      <div className="flex flex-col gap-3 p-4 rounded-2xl border border-line bg-white">
+        <strong className="text-[14px]">{labels.gray}</strong>
+        <div className="flex gap-1.5">
+          {GRAYS.map((g) => (
+            <button key={g} type="button" aria-label={g} aria-pressed={value === g} onClick={() => onChange(g)} onMouseEnter={() => setHover(g)} onMouseLeave={() => setHover('')}
+              className={`flex-1 h-9 rounded-md border ${value === g ? 'ring-2 ring-offset-2 ring-ink border-transparent' : 'border-[#C9C4B8]'}`} style={{ background: g }} />
+          ))}
+        </div>
       </div>
-      <label className="flex items-center gap-3 text-[13px] font-semibold">
-        <span className="shrink-0">{brightnessLabel}</span>
-        <input type="range" min={35} max={100} value={Math.round(brightness * 100)} onChange={(e) => onBrightness(Number(e.target.value) / 100)} className="w-full accent-forest" />
-      </label>
     </div>
   );
 };

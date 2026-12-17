@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useLang } from '../../i18n';
 import { BEADS, type BeadType, type Level3, type Supply } from '../../beads.i18n';
 import BeadVisual from './BeadVisual';
-import HexColorPicker, { cellColor, classify, hexToRgb } from './HexColorPicker';
+import HexColorPicker, { GRAYS, cellColor, classify, hexToRgb, shade } from './HexColorPicker';
 
 const field = 'h-[46px] px-3.5 rounded-[10px] border border-[#C9C4B8] bg-white text-[15px] outline-none focus:border-forest w-full';
 const LEVELS: Level3[] = ['a', 'b', 'c', 'tbd'];
@@ -59,12 +59,15 @@ const BeadsPage: React.FC = () => {
   const [size, setSize] = useState<Level3>('b');
   const [sizeNote, setSizeNote] = useState('');
   const [hard, setHard] = useState<Level3>('b');
-  const [color, setColor] = useState(() => cellColor(3, -4, 1));
+  const [baseColor, setBaseColor] = useState(() => cellColor(3, -4, 1));
   const [brightness, setBrightness] = useState(1);
   const [cands, setCands] = useState<string[]>([]);
   const [hexText, setHexText] = useState('');
   const CLEAR = '#E9ECE6';
-  const isClear = color === CLEAR;
+  const isClear = baseColor === CLEAR;
+  // 밝기는 색상판뿐 아니라 이미 선택한 색에도 바로 적용된다.
+  const color = isClear ? CLEAR : GRAYS.includes(baseColor) ? baseColor : shade(baseColor, brightness);
+  const setColor = (hex: string, keepBrightness = false) => { setBaseColor(hex); if (!keepBrightness) setBrightness(1); };
   const [colorSupply, setColorSupply] = useState<Supply>('supplied');
   const [activeSupply, setActiveSupply] = useState<Supply>('supplied');
   const [activeName, setActiveName] = useState('');
@@ -237,7 +240,7 @@ const BeadsPage: React.FC = () => {
                 </div>
                 <div className="flex flex-col gap-2 mt-1">
                   <span className="text-[13px] font-semibold">{t.builder.previewColor}</span>
-                  <HexColorPicker value={color} onChange={setColor} brightness={brightness} onBrightness={setBrightness} brightnessLabel={t.builder.brightness} />
+                  <HexColorPicker value={baseColor} onChange={(h) => setColor(h, true)} brightness={brightness} onBrightness={setBrightness} labels={{ color: t.builder.colorGroup, gray: t.builder.grayGroup, brightness: t.builder.brightness, darker: t.builder.darker, lighter: t.builder.lighter }} />
                   <div className="flex flex-wrap items-center gap-4 p-4 rounded-2xl bg-ivory border border-line max-w-[520px]">
                     <span className="w-16 h-16 rounded-2xl border border-[#C9C4B8] shrink-0" style={{ background: color }} />
                     <div className="flex flex-col gap-0.5 min-w-[150px]">

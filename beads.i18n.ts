@@ -23,7 +23,7 @@ export type BeadsDict = {
     activeHint: string; activePlaceholder: string;
     oilHint: string; oilPlaceholder: string;
     useOpts: string[]; qty: string; qtyPlaceholder: string;
-    brightness: string; clear: string; colorRef: string; families: string[]; tones: string[]; hexInput: string; addCand: string; cands: string; candHint: string; remove: string;
+    brightness: string; darker: string; lighter: string; colorGroup: string; grayGroup: string; clear: string; colorRef: string; families: string[]; tones: string[]; hexInput: string; addCand: string; cands: string; candHint: string; remove: string;
     preview: string; previewNote: string; summary: string; code: string; next: string;
     colors: string[];
   };
@@ -72,7 +72,7 @@ const ko: BeadsDict = {
     supplyOpts: { supplied: '고객사 사급', none: '사용 안 함', consult: '상담 필요' },
     colorHint: '색소는 고객사에서 사급해 주시는 것을 기준으로 진행합니다.',
     previewColor: '희망 색상 선택',
-    brightness: '밝기', clear: '무색', colorRef: '희망 색상(참고)',
+    brightness: '밝기 조절', darker: '어둡게', lighter: '밝게', colorGroup: '컬러', grayGroup: '무채색', clear: '무색', colorRef: '희망 색상(참고)',
     families: ['레드', '오렌지', '옐로', '그린', '민트', '블루', '바이올렛', '핑크', '무채색'], tones: ['밝은 톤', '선명한 톤', '깊은 톤'],
     hexInput: '색상 코드 직접 입력', addCand: '후보에 추가', cands: '색상 후보', candHint: '비교해 보고 싶은 색을 3개까지 담을 수 있습니다.', remove: '삭제',
     previewColorNote: '선택한 색상 코드는 참고용으로 함께 접수됩니다. 실제 색상은 사급 색소로 맞춥니다.',
@@ -153,7 +153,7 @@ const en: BeadsDict = {
     supplyOpts: { supplied: 'Customer-supplied', none: 'Not used', consult: 'Need advice' },
     colorHint: 'Colorants are supplied by the customer as the default.',
     previewColor: 'Pick a target color',
-    brightness: 'Brightness', clear: 'Clear', colorRef: 'Target color (reference)',
+    brightness: 'Brightness', darker: 'Darker', lighter: 'Lighter', colorGroup: 'Colors', grayGroup: 'Neutrals', clear: 'Clear', colorRef: 'Target color (reference)',
     families: ['Red', 'Orange', 'Yellow', 'Green', 'Mint', 'Blue', 'Violet', 'Pink', 'Neutral'], tones: ['Light tone', 'Vivid tone', 'Deep tone'],
     hexInput: 'Enter a color code', addCand: 'Add to shortlist', cands: 'Color shortlist', candHint: 'Keep up to three colors you want to compare.', remove: 'Remove',
     previewColorNote: 'The selected color code is sent as a reference. The real color is matched with your supplied colorant.',
@@ -234,7 +234,7 @@ const zh: BeadsDict = {
     supplyOpts: { supplied: '客户提供', none: '不使用', consult: '需要咨询' },
     colorHint: '色素默认由客户提供。',
     previewColor: '选择期望颜色',
-    brightness: '明度', clear: '无色', colorRef: '期望颜色（参考）',
+    brightness: '明度调节', darker: '更深', lighter: '更亮', colorGroup: '彩色', grayGroup: '无彩色', clear: '无色', colorRef: '期望颜色（参考）',
     families: ['红色', '橙色', '黄色', '绿色', '薄荷', '蓝色', '紫色', '粉色', '无彩色'], tones: ['浅色调', '鲜艳色调', '深色调'],
     hexInput: '直接输入色号', addCand: '加入候选', cands: '候选颜色', candHint: '最多可保存3个想要比较的颜色。', remove: '删除',
     previewColorNote: '所选色号将作为参考一并提交，实际颜色以客供色素调配为准。',
