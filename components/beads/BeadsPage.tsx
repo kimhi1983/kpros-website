@@ -237,8 +237,8 @@ const BeadsPage: React.FC = () => {
                 </div>
                 <div className="flex flex-col gap-2 mt-1">
                   <span className="text-[13px] font-semibold">{t.builder.previewColor}</span>
-                  <HexColorPicker value={baseColor} onChange={(h) => setColor(h, true)} brightness={brightness} onBrightness={setBrightness} labels={{ color: t.builder.colorGroup, gray: t.builder.grayGroup, brightness: t.builder.brightness, darker: t.builder.darker, lighter: t.builder.lighter }} />
-                  <div className="flex flex-wrap items-center gap-4 p-4 rounded-2xl bg-ivory border border-line max-w-[520px] 2xl:max-w-[640px]">
+                  <HexColorPicker value={baseColor} onChange={(h) => setColor(h, true)} brightness={brightness} onBrightness={setBrightness} labels={{ color: t.builder.colorGroup, gray: t.builder.grayGroup, brightness: t.builder.brightness, darker: t.builder.darker, lighter: t.builder.lighter }}>
+                  <div className="flex flex-wrap items-center gap-4 p-4 rounded-2xl bg-ivory border border-line ">
                     <span className="w-16 h-16 rounded-2xl border border-[#C9C4B8] shrink-0" style={{ background: color }} />
                     <div className="flex flex-col gap-0.5 min-w-[150px]">
                       <strong className="font-inter text-[18px]">{isClear ? t.builder.clear : color}</strong>
@@ -274,6 +274,7 @@ const BeadsPage: React.FC = () => {
                       </ul>
                     )}
                   </div>
+                  </HexColorPicker>
                   <span className="text-[12px] text-soft">{t.builder.previewColorNote}</span>
                 </div>
               </Step>

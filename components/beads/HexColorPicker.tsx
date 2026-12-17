@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 
 type Labels = { color: string; gray: string; brightness: string; darker: string; lighter: string };
-type Props = { value: string; onChange: (hex: string) => void; brightness: number; onBrightness: (v: number) => void; labels: Labels };
+type Props = { value: string; onChange: (hex: string) => void; brightness: number; onBrightness: (v: number) => void; labels: Labels; children?: React.ReactNode };
 
 const N = 7;       // rings around the centre: 169 cells
 const S = 13;      // cell radius in px
@@ -48,7 +48,7 @@ export function cellColor(q: number, r: number, brightness: number) {
   return toHex(rgb.map((v) => v * brightness));
 }
 
-const HexColorPicker: React.FC<Props> = ({ value, onChange, brightness, onBrightness, labels }) => {
+const HexColorPicker: React.FC<Props> = ({ value, onChange, brightness, onBrightness, labels, children }) => {
   const cells = useMemo(() => {
     const out: { q: number; r: number; x: number; y: number }[] = [];
     for (let q = -N; q <= N; q++)
@@ -70,7 +70,7 @@ const HexColorPicker: React.FC<Props> = ({ value, onChange, brightness, onBright
   const full = isGray ? '#FF5A5A' : value;
 
   return (
-    <div className="flex flex-col gap-5 w-full max-w-[420px] 2xl:max-w-[560px]">
+    <div className="grid grid-cols-1 2xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-4 2xl:gap-5 w-full max-w-[440px] 2xl:max-w-none items-start">
       {/* 컬러 */}
       <div className="flex flex-col gap-3 p-4 rounded-2xl border border-line bg-white">
         <div className="flex items-center justify-between h-6">
@@ -104,9 +104,11 @@ const HexColorPicker: React.FC<Props> = ({ value, onChange, brightness, onBright
             );
           })}
         </svg>
+      </div>
 
+      <div className="flex flex-col gap-4 min-w-0">
         {/* 밝기 게이지 */}
-        <div className="flex flex-col gap-2 p-3.5 rounded-xl bg-ivory border border-line">
+        <div className="flex flex-col gap-2 p-4 rounded-2xl bg-ivory border border-line">
           <div className="flex items-center justify-between">
             <strong className="text-[14px]">{labels.brightness}</strong>
             <span className="font-inter text-[14px] font-bold px-2.5 py-0.5 rounded-full bg-ink text-white">{pct}%</span>
@@ -119,17 +121,18 @@ const HexColorPicker: React.FC<Props> = ({ value, onChange, brightness, onBright
           />
           <div className="flex justify-between text-[12px] font-semibold text-soft"><span>{labels.darker}</span><span>{labels.lighter}</span></div>
         </div>
-      </div>
 
-      {/* 무채색 */}
-      <div className="flex flex-col gap-3 p-4 rounded-2xl border border-line bg-white">
-        <strong className="text-[14px]">{labels.gray}</strong>
-        <div className="flex gap-1.5">
+        {/* 무채색 */}
+        <div className="flex flex-col gap-3 p-4 rounded-2xl border border-line bg-white">
+          <strong className="text-[14px]">{labels.gray}</strong>
+          <div className="flex gap-1.5">
           {GRAYS.map((g) => (
             <button key={g} type="button" aria-label={g} aria-pressed={value === g} onClick={() => onChange(g)} onMouseEnter={() => setHover(g)} onMouseLeave={() => setHover('')}
               className={`flex-1 h-9 rounded-md border ${value === g ? 'ring-2 ring-offset-2 ring-ink border-transparent' : 'border-[#C9C4B8]'}`} style={{ background: g }} />
           ))}
+          </div>
         </div>
+        {children}
       </div>
     </div>
   );
