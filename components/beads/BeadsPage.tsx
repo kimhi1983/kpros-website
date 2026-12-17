@@ -102,11 +102,6 @@ const BeadsPage: React.FC = () => {
   const toggleUse = (i: number) => setUses((u) => (u.includes(i) ? u.filter((x) => x !== i) : [...u, i]));
   const setF = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
-  const pickType = (v: BeadType) => {
-    changeType(v);
-    document.getElementById('builder')?.scrollIntoView({ behavior: 'smooth' });
-  };
-
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (status === 'sending') return;
@@ -159,34 +154,6 @@ const BeadsPage: React.FC = () => {
               <figcaption className="font-inter text-[12px] font-bold tracking-[0.14em] text-forest-mint">{t.types.oil.tag}</figcaption>
             </figure>
           </div>
-        </div>
-      </section>
-
-      {/* Types */}
-      <section id="types" className="container-page py-16 md:py-24 flex flex-col gap-8 md:gap-10 scroll-mt-24">
-        <div className="flex flex-col gap-3">
-          <span className="eyebrow">{t.types.eyebrow}</span>
-          <h2 className="h2">{t.types.title}</h2>
-          <p className="text-[15px] md:text-[17px] leading-[1.65] text-muted">{t.types.body}</p>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-          {(['agar', 'oil'] as BeadType[]).map((k) => {
-            const d = t.types[k];
-            return (
-              <article key={k} className="flex flex-col sm:flex-row gap-6 p-7 md:p-9 rounded-3xl bg-white border border-line">
-                <BeadVisual type={k} size={k === 'agar' ? 'b' : 'c'} color={k === 'agar' ? '#E58CA0' : '#E7A63A'} className="w-[150px] h-[150px] shrink-0 self-center sm:self-start" seed={k === 'agar' ? 3 : 5} />
-                <div className="flex flex-col gap-3">
-                  <span className="font-inter text-[12px] font-bold tracking-[0.14em] text-forest">{d.tag}</span>
-                  <h3 className="text-[22px] md:text-[24px] font-bold">{d.name} <span className="text-[15px] font-semibold text-forest align-middle ml-1">{d.sol}</span></h3>
-                  <p className="text-[15px] leading-[1.65] text-muted">{d.body}</p>
-                  <ul className="flex flex-col gap-2 text-[14px]">
-                    {d.points.map((p) => (<li key={p} className="flex gap-2"><span className="text-forest">—</span>{p}</li>))}
-                  </ul>
-                  <button type="button" onClick={() => pickType(k)} className="btn-outline self-start mt-2 !h-11 !text-[14px]">{t.types.pick}</button>
-                </div>
-              </article>
-            );
-          })}
         </div>
       </section>
 
