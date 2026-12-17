@@ -10,7 +10,7 @@ interface Env {
   CONTACT_TO?: string;      // 수신 주소, 기본 kpros@kpros.kr
 }
 
-type Body = { company?: string; name?: string; email?: string; type?: string; message?: string; website?: string; t?: number };
+type Body = { company?: string; name?: string; email?: string; type?: string; message?: string; website?: string; t?: number; color?: string; image?: string };
 
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8' } });
@@ -33,6 +33,11 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!company || !name || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, error: 'invalid' }, 400);
   if (!env.SMTP_USER || !env.SMTP_PASS) return json({ ok: false, error: 'not_configured' }, 500);
 
+  // 비드 페이지 전용(선택): 희망 색상 코드와 미리보기 이미지(PNG data URL)
+  const color = /^#[0-9a-fA-F]{6}$/.test(b.color || '') ? (b.color as string).toUpperCase() : '';
+  const m = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(b.image || '');
+  const imageB64 = m && m[1].length <= 700000 ? m[1] : '';
+
   const to = env.CONTACT_TO || 'kpros@kpros.kr';
   const ip = request.headers.get('cf-connecting-ip') || '';
   const when = new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
@@ -45,7 +50,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 <tr><td style="color:#666">이메일</td><td><a href="mailto:${esc(email)}">${esc(email)}</a></td></tr>
 <tr><td style="color:#666">문의 유형</td><td>${esc(type)}</td></tr>
 <tr><td style="color:#666">접수</td><td>${esc(when)} · ${esc(ip)}</td></tr>
+${color ? `<tr><td style="color:#666">희망 색상</td><td><table cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td width="72" height="36" bgcolor="${color}" style="background:${color};border:1px solid #ccc">&nbsp;</td><td style="padding-left:10px"><b>${color}</b></td></tr></table></td></tr>` : ''}
 </table>
+${imageB64 ? '<p style="color:#666;margin:10px 0 0">미리보기 이미지는 첨부 파일(bead-preview.png)을 확인하세요.</p>' : ''}
 <hr style="border:0;border-top:1px solid #ddd;margin:14px 0">
 <pre style="white-space:pre-wrap;font:inherit">${esc(message)}</pre>
 <p style="color:#999;font-size:12px;margin-top:20px">kproscorp.com 문의 폼에서 발송된 메일입니다. 이 메일에 답장하면 문의자에게 전달됩니다.</p>
@@ -65,6 +72,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       to: { email: to },
       reply: { name, email },
       subject, text, html,
+      ...(imageB64 ? { attachments: [{ filename: 'bead-preview.png', content: imageB64, mimeType: 'image/png' }] } : {}),
     });
     await mailer.close();
     return json({ ok: true });

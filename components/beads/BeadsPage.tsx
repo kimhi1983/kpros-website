@@ -32,6 +32,24 @@ const Step: React.FC<{ n: number; title: string; hint?: string; children: React.
   </div>
 );
 
+// Renders the on-screen SVG preview to a PNG data URL so it can travel with the request mail.
+async function svgToPng(svg: SVGSVGElement, px = 480): Promise<string> {
+  const clone = svg.cloneNode(true) as SVGSVGElement;
+  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  clone.setAttribute('width', String(px));
+  clone.setAttribute('height', String(px));
+  const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+  const img = new Image();
+  await new Promise<void>((ok, fail) => { img.onload = () => ok(); img.onerror = () => fail(new Error('img')); img.src = url; });
+  const c = document.createElement('canvas');
+  c.width = px; c.height = px;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#FFFFFF';
+  g.fillRect(0, 0, px, px);
+  g.drawImage(img, 0, 0, px, px);
+  return c.toDataURL('image/png');
+}
+
 const BeadsPage: React.FC = () => {
   const { lang } = useLang();
   const t = BEADS[lang];
@@ -89,11 +107,16 @@ const BeadsPage: React.FC = () => {
     setStatus('sending');
     const spec = rows(ko).map(([k, v]) => `${k}: ${v}`).join('\n');
     const message = `[비드 상담 미팅 신청] ${ko.builder.code}: ${code}\n${ko.request.phone}: ${form.phone}\n${ko.request.date}: ${form.date || '—'}\n${ko.request.method}: ${ko.request.methods[method]}\n\n${spec}\n\n${form.message}`.trim();
+    let image = '';
+    try {
+      const svg = document.querySelector<SVGSVGElement>('#bead-preview svg');
+      if (svg) image = await svgToPng(svg);
+    } catch { /* 이미지 없이 접수 */ }
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ company: form.company, name: form.name, email: form.email, type: `비드 상담 미팅 ${code}`, message, website: form.website, t: opened }),
+        body: JSON.stringify({ company: form.company, name: form.name, email: form.email, type: `비드 상담 미팅 ${code}`, message, website: form.website, t: opened, color: isClear ? '' : color, image }),
       });
       const data = await res.json().catch(() => ({ ok: false }));
       if (!res.ok || !data.ok) throw new Error('failed');
@@ -250,7 +273,7 @@ const BeadsPage: React.FC = () => {
                 <span className="eyebrow">{t.builder.preview}</span>
                 <span className="font-inter text-[13px] font-bold px-3 py-1 rounded-full bg-ink text-white">{code}</span>
               </div>
-              <BeadVisual type={type} size={size} color={color} className="w-full max-w-[250px] h-auto self-center" />
+              <div id="bead-preview" className="w-full max-w-[250px] self-center"><BeadVisual type={type} size={size} color={color} className="w-full h-auto" /></div>
               <p className="text-[12px] text-soft text-center -mt-2">{t.builder.previewNote}</p>
               <div className="flex flex-col">
                 <strong className="text-[15px] pb-2 border-b border-ink">{t.builder.summary}</strong>
