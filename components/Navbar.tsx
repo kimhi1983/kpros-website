@@ -3,7 +3,7 @@ import { Menu, X } from 'lucide-react';
 import { LANGS, useLang } from '../i18n';
 import { SITE } from '../site.config';
 
-const Navbar: React.FC<{ base?: string; ctaHref?: string }> = ({ base = '', ctaHref = '#contact' }) => {
+const Navbar: React.FC<{ base?: string; ctaHref?: string; ctaLabel?: string }> = ({ base = '', ctaHref = '#contact', ctaLabel }) => {
   const { t, lang, setLang } = useLang();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -56,7 +56,7 @@ const Navbar: React.FC<{ base?: string; ctaHref?: string }> = ({ base = '', ctaH
               </button>
             ))}
           </div>
-          <a href={ctaHref} className="hidden md:max-lg:inline-flex xl:inline-flex btn-primary !h-11 !px-5 !text-[14px] whitespace-nowrap">{t.nav.cta}</a>
+          <a href={ctaHref} className="hidden md:max-lg:inline-flex xl:inline-flex btn-primary !h-11 !px-5 !text-[14px] whitespace-nowrap">{ctaLabel ?? t.nav.cta}</a>
           <button
             type="button"
             aria-label={open ? 'Close menu' : 'Open menu'}
@@ -75,7 +75,7 @@ const Navbar: React.FC<{ base?: string; ctaHref?: string }> = ({ base = '', ctaH
             {links.map((l) => (
               <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="py-3.5 text-[16px] font-medium border-b border-line last:border-0">{l.label}</a>
             ))}
-            <a href={ctaHref} onClick={() => setOpen(false)} className="btn-primary mt-3">{t.nav.cta}</a>
+            <a href={ctaHref} onClick={() => setOpen(false)} className="btn-primary mt-3">{ctaLabel ?? t.nav.cta}</a>
           </div>
         </nav>
       )}

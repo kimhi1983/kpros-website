@@ -31,7 +31,7 @@ export type BeadsDict = {
   process: { eyebrow: string; title: string; steps: { title: string; body: string }[] };
   request: {
     eyebrow: string; title: string; body: string; spec: string; edit: string;
-    company: string; name: string; email: string; message: string; messagePlaceholder: string;
+    company: string; name: string; email: string; phone: string; date: string; method: string; methods: string[]; navCta: string; message: string; messagePlaceholder: string;
     send: string; sending: string; sent: string; error: string;
   };
   backHome: string;
@@ -42,8 +42,8 @@ const ko: BeadsDict = {
   hero: {
     badge: 'CUSTOM BEADS',
     title: ['원하는 조건으로 만드는', '화장품용 비드'],
-    body: '아가 비드와 오일비드를 타입·크기·경도·색상까지 직접 구성해 요청하실 수 있습니다. 색소와 효능 원료는 고객사 사급으로 진행합니다.',
-    cta1: '직접 구성해 보기', cta2: '견적·샘플 요청',
+    body: '아가 비드와 오일비드를 타입·크기·경도·색상까지 직접 구성해 상담 미팅을 신청하실 수 있습니다. 색소와 효능 원료는 고객사 사급으로 진행합니다.',
+    cta1: '직접 구성해 보기', cta2: '상담 미팅 신청',
   },
   types: {
     eyebrow: 'BEAD TYPES', title: '두 가지 비드',
@@ -81,7 +81,7 @@ const ko: BeadsDict = {
     useOpts: ['세럼·에센스', '젤', '크림', '클렌저', '바디', '헤어', '기타'],
     qty: '예상 수량', qtyPlaceholder: '예: 샘플 500g, 양산 50kg (선택 입력)',
     preview: '미리보기', previewNote: '실제 제품과 다를 수 있는 예시 이미지입니다.',
-    summary: '요청 사양', code: '사양 코드', next: '이 사양으로 견적·샘플 요청',
+    summary: '요청 사양', code: '사양 코드', next: '이 사양으로 상담 미팅 신청',
     colors: ['무색', '로즈', '코랄', '앰버', '옐로', '그린', '민트', '블루', '바이올렛'],
   },
   supply: {
@@ -96,21 +96,21 @@ const ko: BeadsDict = {
   process: {
     eyebrow: 'PROCESS', title: '진행 절차',
     steps: [
-      { title: '사양 구성', body: '타입과 희망 조건을 구성해 요청' },
-      { title: '사급 원료 접수', body: '색소·효능 원료 접수와 적용 검토' },
-      { title: '샘플 제작', body: '희망 조건으로 샘플 제작, 수정 반복' },
+      { title: '사양 구성', body: '타입과 희망 조건을 구성해 미팅 신청' },
+      { title: '상담 미팅', body: '사양과 일정을 협의하고 견적 안내' },
+      { title: '샘플 제작', body: '사급 원료 접수 후 샘플 제작, 수정 반복' },
       { title: '적용 테스트', body: '고객사 제형에 넣어 확인' },
       { title: '양산 · 납품', body: '확정 사양으로 생산' },
     ],
   },
   request: {
-    eyebrow: 'REQUEST', title: '견적 · 샘플 요청',
-    body: '구성한 사양이 함께 접수됩니다. 영업일 기준 1일 내 회신합니다.',
+    eyebrow: 'MEETING', title: '상담 미팅 신청',
+    body: '샘플과 견적은 상담 미팅 후 진행합니다. 구성한 사양과 함께 접수되며, 영업일 기준 1일 내 미팅 일정을 회신합니다.',
     spec: '접수되는 사양', edit: '사양 수정',
-    company: '회사명', name: '담당자', email: '이메일', message: '추가 요청 사항',
+    company: '회사명', name: '담당자', email: '이메일', phone: '연락처', date: '희망 미팅일', method: '미팅 방식', methods: ['방문 미팅', '화상 미팅', '협의'], navCta: '상담 미팅 신청', message: '추가 요청 사항',
     messagePlaceholder: '적용할 제품, 일정, 기타 요청 사항을 적어 주세요.',
-    send: '요청 보내기', sending: '보내는 중…',
-    sent: '요청이 접수되었습니다. 영업일 기준 1일 내 회신드리겠습니다.',
+    send: '미팅 신청하기', sending: '보내는 중…',
+    sent: '미팅 신청이 접수되었습니다. 영업일 기준 1일 내 일정을 회신드리겠습니다.',
     error: '전송에 실패했습니다. 잠시 후 다시 시도해 주세요.',
   },
   backHome: '홈으로',
@@ -121,8 +121,8 @@ const en: BeadsDict = {
   hero: {
     badge: 'CUSTOM BEADS',
     title: ['Cosmetic beads', 'built to your brief'],
-    body: 'Configure agar beads and oil beads by type, size, hardness and color, then send the request. Colorants and active ingredients are supplied by the customer.',
-    cta1: 'Build your bead', cta2: 'Request a quote',
+    body: 'Configure agar beads and oil beads by type, size, hardness and color, then book a consultation meeting. Colorants and active ingredients are supplied by the customer.',
+    cta1: 'Build your bead', cta2: 'Book a meeting',
   },
   types: {
     eyebrow: 'BEAD TYPES', title: 'Two bead types',
@@ -160,7 +160,7 @@ const en: BeadsDict = {
     useOpts: ['Serum · Essence', 'Gel', 'Cream', 'Cleanser', 'Body', 'Hair', 'Other'],
     qty: 'Expected quantity', qtyPlaceholder: 'e.g. 500 g sample, 50 kg production (optional)',
     preview: 'Preview', previewNote: 'Illustration only; the actual product may differ.',
-    summary: 'Request spec', code: 'Spec code', next: 'Request a quote with this spec',
+    summary: 'Request spec', code: 'Spec code', next: 'Book a meeting with this spec',
     colors: ['Clear', 'Rose', 'Coral', 'Amber', 'Yellow', 'Green', 'Mint', 'Blue', 'Violet'],
   },
   supply: {
@@ -175,21 +175,21 @@ const en: BeadsDict = {
   process: {
     eyebrow: 'PROCESS', title: 'How it works',
     steps: [
-      { title: 'Configure', body: 'Choose the type and your target conditions' },
-      { title: 'Materials received', body: 'Colorant and active received and reviewed' },
-      { title: 'Sampling', body: 'Samples made to your target and revised' },
+      { title: 'Configure', body: 'Choose the type and target conditions, then book a meeting' },
+      { title: 'Consultation meeting', body: 'Spec and schedule agreed, quotation provided' },
+      { title: 'Sampling', body: 'Samples made after your materials arrive, then revised' },
       { title: 'Application test', body: 'Checked in your own formula' },
       { title: 'Production · Delivery', body: 'Produced to the confirmed spec' },
     ],
   },
   request: {
-    eyebrow: 'REQUEST', title: 'Quote · Sample request',
-    body: 'Your configured spec is sent with the request. We reply within one business day.',
+    eyebrow: 'MEETING', title: 'Book a consultation meeting',
+    body: 'Samples and quotations follow a consultation meeting. Your configured spec is sent with the request, and we reply with a meeting time within one business day.',
     spec: 'Spec to be sent', edit: 'Edit spec',
-    company: 'Company', name: 'Name', email: 'Email', message: 'Additional requests',
+    company: 'Company', name: 'Name', email: 'Email', phone: 'Phone', date: 'Preferred date', method: 'Meeting type', methods: ['In person', 'Video call', 'To be agreed'], navCta: 'Book a meeting', message: 'Additional requests',
     messagePlaceholder: 'Target product, timeline and anything else we should know.',
-    send: 'Send request', sending: 'Sending…',
-    sent: 'Your request has been received. We will reply within one business day.',
+    send: 'Request meeting', sending: 'Sending…',
+    sent: 'Your meeting request has been received. We will reply with a time within one business day.',
     error: 'Sending failed. Please try again shortly.',
   },
   backHome: 'Home',
@@ -200,8 +200,8 @@ const zh: BeadsDict = {
   hero: {
     badge: 'CUSTOM BEADS',
     title: ['按需定制的', '化妆品用微珠'],
-    body: '琼脂微珠与油珠可按类型、粒径、硬度、颜色自行配置后提交需求。色素与功效原料由客户提供。',
-    cta1: '开始配置', cta2: '询价·索样',
+    body: '琼脂微珠与油珠可按类型、粒径、硬度、颜色自行配置后预约洽谈。色素与功效原料由客户提供。',
+    cta1: '开始配置', cta2: '预约洽谈',
   },
   types: {
     eyebrow: 'BEAD TYPES', title: '两种微珠',
@@ -239,7 +239,7 @@ const zh: BeadsDict = {
     useOpts: ['精华', '凝胶', '面霜', '洁面', '身体护理', '头发护理', '其他'],
     qty: '预计数量', qtyPlaceholder: '例：样品 500g，量产 50kg（选填）',
     preview: '预览', previewNote: '示意图，可能与实际产品有差异。',
-    summary: '需求规格', code: '规格代码', next: '以此规格询价·索样',
+    summary: '需求规格', code: '规格代码', next: '以此规格预约洽谈',
     colors: ['无色', '玫瑰', '珊瑚', '琥珀', '黄色', '绿色', '薄荷', '蓝色', '紫色'],
   },
   supply: {
@@ -254,21 +254,21 @@ const zh: BeadsDict = {
   process: {
     eyebrow: 'PROCESS', title: '合作流程',
     steps: [
-      { title: '配置规格', body: '选择类型与期望条件并提交' },
-      { title: '接收客供原料', body: '接收色素与功效原料并评估' },
-      { title: '样品制作', body: '按期望条件打样并反复调整' },
+      { title: '配置规格', body: '选择类型与期望条件并预约洽谈' },
+      { title: '洽谈会议', body: '确认规格与日程并提供报价' },
+      { title: '样品制作', body: '收到客供原料后打样并反复调整' },
       { title: '应用测试', body: '加入客户剂型中确认' },
       { title: '量产 · 交付', body: '按确定规格生产' },
     ],
   },
   request: {
-    eyebrow: 'REQUEST', title: '询价 · 索样',
-    body: '已配置的规格会一并提交。我们将在1个工作日内回复。',
+    eyebrow: 'MEETING', title: '预约洽谈',
+    body: '样品与报价在洽谈会议后进行。已配置的规格会一并提交，我们将在1个工作日内回复会议时间。',
     spec: '提交的规格', edit: '修改规格',
-    company: '公司名称', name: '联系人', email: '邮箱', message: '其他需求',
+    company: '公司名称', name: '联系人', email: '邮箱', phone: '联系电话', date: '期望会议日期', method: '会议方式', methods: ['到访洽谈', '视频会议', '待协商'], navCta: '预约洽谈', message: '其他需求',
     messagePlaceholder: '请填写应用产品、时间安排及其他需求。',
-    send: '提交需求', sending: '发送中…',
-    sent: '已收到您的需求，我们将在1个工作日内回复。',
+    send: '提交预约', sending: '发送中…',
+    sent: '已收到您的预约申请，我们将在1个工作日内回复会议时间。',
     error: '发送失败，请稍后重试。',
   },
   backHome: '首页',

@@ -52,7 +52,8 @@ const BeadsPage: React.FC = () => {
   const [uses, setUses] = useState<number[]>([]);
   const [qty, setQty] = useState('');
 
-  const [form, setForm] = useState({ company: '', name: '', email: '', message: '', website: '' });
+  const [form, setForm] = useState({ company: '', name: '', email: '', phone: '', date: '', message: '', website: '' });
+  const [method, setMethod] = useState(0);
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [opened] = useState(() => Date.now());
 
@@ -87,12 +88,12 @@ const BeadsPage: React.FC = () => {
     if (status === 'sending') return;
     setStatus('sending');
     const spec = rows(ko).map(([k, v]) => `${k}: ${v}`).join('\n');
-    const message = `[비드 커스터마이징 요청] ${ko.builder.code}: ${code}\n${spec}\n\n${form.message}`.trim();
+    const message = `[비드 상담 미팅 신청] ${ko.builder.code}: ${code}\n${ko.request.phone}: ${form.phone}\n${ko.request.date}: ${form.date || '—'}\n${ko.request.method}: ${ko.request.methods[method]}\n\n${spec}\n\n${form.message}`.trim();
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ company: form.company, name: form.name, email: form.email, type: `비드 커스터마이징 ${code}`, message, website: form.website, t: opened }),
+        body: JSON.stringify({ company: form.company, name: form.name, email: form.email, type: `비드 상담 미팅 ${code}`, message, website: form.website, t: opened }),
       });
       const data = await res.json().catch(() => ({ ok: false }));
       if (!res.ok || !data.ok) throw new Error('failed');
@@ -334,6 +335,17 @@ const BeadsPage: React.FC = () => {
                 <label className="flex flex-col gap-1.5 text-[13px] font-semibold"><span>{t.request.company}</span><input required className={field} value={form.company} onChange={setF('company')} /></label>
                 <label className="flex flex-col gap-1.5 text-[13px] font-semibold"><span>{t.request.name}</span><input required className={field} value={form.name} onChange={setF('name')} /></label>
                 <label className="flex flex-col gap-1.5 text-[13px] font-semibold"><span>{t.request.email}</span><input required type="email" className={field} value={form.email} onChange={setF('email')} /></label>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <label className="flex flex-col gap-1.5 text-[13px] font-semibold"><span>{t.request.phone}</span><input required type="tel" className={field} value={form.phone} onChange={setF('phone')} /></label>
+                <label className="flex flex-col gap-1.5 text-[13px] font-semibold"><span>{t.request.date}</span><input type="date" className={field} value={form.date} onChange={setF('date')} /></label>
+                <div className="flex flex-col gap-1.5 text-[13px] font-semibold"><span>{t.request.method}</span>
+                  <div className="flex flex-wrap gap-1.5 min-h-[46px] items-center">
+                    {t.request.methods.map((m, i) => (
+                      <button key={m} type="button" onClick={() => setMethod(i)} aria-pressed={method === i} className={`h-10 px-3 rounded-full border text-[13px] font-semibold whitespace-nowrap transition ${method === i ? 'bg-ink text-white border-ink' : 'bg-white border-[#C9C4B8] hover:border-ink'}`}>{m}</button>
+                    ))}
+                  </div>
+                </div>
               </div>
               <label className="flex flex-col gap-1.5 text-[13px] font-semibold"><span>{t.request.message}</span>
                 <textarea rows={5} className={`${field} !h-auto py-3 resize-y`} placeholder={t.request.messagePlaceholder} value={form.message} onChange={setF('message')} />

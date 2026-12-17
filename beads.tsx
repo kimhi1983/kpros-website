@@ -7,17 +7,16 @@ import Footer from './components/Footer';
 import BeadsPage from './components/beads/BeadsPage';
 import './index.css';
 
-const Title: React.FC = () => {
+const Shell: React.FC = () => {
   const { lang } = useLang();
   useEffect(() => { document.title = BEADS[lang].metaTitle; }, [lang]);
-  return null;
+  return <Navbar base="/" ctaHref="#request" ctaLabel={BEADS[lang].request.navCta} />;
 };
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <LangProvider>
-      <Title />
-      <Navbar base="/" ctaHref="#request" />
+      <Shell />
       <BeadsPage />
       <Footer />
     </LangProvider>
