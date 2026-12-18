@@ -116,7 +116,7 @@ export function layout(d: number, fill: number, c: ContainerCfg, base: BaseCfg, 
 }
 
 // 높이별 반지름으로 회전체(단면은 원 또는 둥근 사각)를 만든다.
-function lathe(ys: number[], rs: number[], n: number, capB = false, capT = false, seg = 88) {
+export function lathe(ys: number[], rs: number[], n: number, capB = false, capT = false, seg = 88) {
   const pos: number[] = [], idx: number[] = [];
   const e = 2 / n;
   const ring = (y: number, r: number) => {
@@ -147,7 +147,7 @@ function lathe(ys: number[], rs: number[], n: number, capB = false, capT = false
   return g;
 }
 
-function samples(c: ContainerCfg, from: number, to: number) {
+export function samples(c: ContainerCfg, from: number, to: number) {
   const ts = new Set<number>();
   for (let i = 0; i <= 72; i++) ts.add(from + ((to - from) * i) / 72);
   for (const [t] of SHAPES[c.shape].pts) { const y = t * c.h; if (y > from && y < to) ts.add(y); }

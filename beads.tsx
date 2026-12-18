@@ -24,7 +24,10 @@ const RenderShot = React.lazy(async () => {
   return { default: () => <Bead3D dark still type={type as 'agar' | 'oil'} sizeMm={Number(size)} fill={Number(fill) / 100} color={`#${hex}`} container={box} base={base} className="w-screen h-screen" /> };
 });
 
-ReactDOM.createRoot(document.getElementById('root')!).render(renderArg ? <React.Suspense fallback={null}><RenderShot /></React.Suspense> :
+const sceneArg = new URLSearchParams(location.search).has('scene');
+const HeroScene = React.lazy(() => import('./components/beads/HeroScene'));
+
+ReactDOM.createRoot(document.getElementById('root')!).render(sceneArg ? <React.Suspense fallback={null}><HeroScene /></React.Suspense> : renderArg ? <React.Suspense fallback={null}><RenderShot /></React.Suspense> :
   <React.StrictMode>
     <LangProvider>
       <div className="beads-wide">
