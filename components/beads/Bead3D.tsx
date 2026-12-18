@@ -21,14 +21,16 @@ function hash(i: number, j: number, k: number, s: number) {
   return (h >>> 0) / 4294967296;
 }
 
-let bufP = new Float32Array(0), bufD = new Float32Array(0);
+let bufP = new Float32Array(0), bufD = new Float32Array(0), bufV = new Float32Array(0);
+// 생산 시 비드 지름 편차(mm). 미리보기에서도 이 범위 안에서 크기가 조금씩 다르게 그려진다.
+export const SIZE_TOL_MM = 0.2;
 
 export function layout(d: number, fill: number, c: ContainerCfg, base: BaseCfg, maxCount = POINT_MAX, all = false) {
   const r = d / 2;
   const n = SHAPES[c.shape].n;
   const { wall, baseT, levelY } = dims(c);
   const y0 = baseT + r, y1 = levelY - r;
-  if (y1 <= y0) return { P: bufP, D: bufD, count: 0 };
+  if (y1 <= y0) return { P: bufP, D: bufD, V: bufV, count: 0 };
   // 벽 쪽에는 비드 중심이 들어갈 수 없으므로, 그만큼 안쪽을 더 채워 전체 부피 기준 함량을 맞춘다.
   const S = 160, dyS = (levelY - baseT) / S;
   const rs = new Float32Array(S);
@@ -70,8 +72,8 @@ export function layout(d: number, fill: number, c: ContainerCfg, base: BaseCfg, 
     est = maxCount;
   }
   const cap = Math.ceil(est * 1.3) + 4000;
-  if (bufD.length < cap) { bufP = new Float32Array(cap * 3); bufD = new Float32Array(cap); }
-  const P = bufP, D = bufD;
+  if (bufD.length < cap) { bufP = new Float32Array(cap * 3); bufD = new Float32Array(cap); bufV = new Float32Array(cap); }
+  const P = bufP, D = bufD, V = bufV;
   const cs = Math.cos(0.6), sn = Math.sin(0.6);
   const round = n === 2;
   let count = 0;
@@ -108,11 +110,12 @@ export function layout(d: number, fill: number, c: ContainerCfg, base: BaseCfg, 
         if (count >= cap) break;
         P[count * 3] = x; P[count * 3 + 1] = y; P[count * 3 + 2] = z;
         D[count] = dep;
+        V[count] = hash(i, j, k, 5) * 2 - 1;
         count++;
       }
     }
   }
-  return { P, D, count };
+  return { P, D, V, count };
 }
 
 // 높이별 반지름으로 회전체(단면은 원 또는 둥근 사각)를 만든다.
@@ -156,12 +159,13 @@ export function samples(c: ContainerCfg, from: number, to: number) {
 
 const POINT_VS = `
 attribute vec3 color;
+attribute float aScale;
 uniform float uRadius; uniform float uScale;
 varying vec3 vColor;
 void main() {
   vColor = color;
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
-  gl_PointSize = max(1.6, uRadius * uScale / -mv.z);
+  gl_PointSize = max(1.6, uRadius * aScale * uScale / -mv.z);
   gl_Position = projectionMatrix * mv;
 }`;
 const POINT_FS = `
@@ -438,7 +442,7 @@ const Bead3D: React.FC<Props> = (initial) => {
     points.renderOrder = 2;
     scene.add(points);
 
-    let P = bufP, C = new Float32Array(0), keys = new Float32Array(0), order = new Uint32Array(0);
+    let P = bufP, C = new Float32Array(0), F = new Float32Array(0), keys = new Float32Array(0), order = new Uint32Array(0);
     let N = 0, rad = 0.5, dirty = true, meshMode = true;
     const dir = new THREE.Vector3(), last = new THREE.Vector3();
     const write = () => {
@@ -453,9 +457,10 @@ const Bead3D: React.FC<Props> = (initial) => {
       const IC = beads.instanceColor!.array as Float32Array;
       for (let n2 = 0; n2 < N; n2++) {
         const i = order[n2], o = n2 * 16;
-        M[o] = rad; M[o + 1] = 0; M[o + 2] = 0; M[o + 3] = 0;
-        M[o + 4] = 0; M[o + 5] = rad; M[o + 6] = 0; M[o + 7] = 0;
-        M[o + 8] = 0; M[o + 9] = 0; M[o + 10] = rad; M[o + 11] = 0;
+        const rr = rad * F[i];
+        M[o] = rr; M[o + 1] = 0; M[o + 2] = 0; M[o + 3] = 0;
+        M[o + 4] = 0; M[o + 5] = rr; M[o + 6] = 0; M[o + 7] = 0;
+        M[o + 8] = 0; M[o + 9] = 0; M[o + 10] = rr; M[o + 11] = 0;
         M[o + 12] = P[i * 3]; M[o + 13] = P[i * 3 + 1]; M[o + 14] = P[i * 3 + 2]; M[o + 15] = 1;
         IC[n2 * 3] = C[i * 3]; IC[n2 * 3 + 1] = C[i * 3 + 1]; IC[n2 * 3 + 2] = C[i * 3 + 2];
       }
@@ -476,6 +481,8 @@ const Bead3D: React.FC<Props> = (initial) => {
 
       const out = layout(p.sizeMm, p.fill, c, b);
       P = out.P; N = out.count; rad = p.sizeMm / 2;
+      if (F.length < N) F = new Float32Array(Math.ceil(N * 1.2));
+      for (let i = 0; i < N; i++) F[i] = Math.max(0.25, p.sizeMm + SIZE_TOL_MM * out.V[i]) / p.sizeMm;
       if (C.length < N * 3) C = new Float32Array(Math.ceil(N * 1.2) * 3);
       const kind = BASE_KIND[b.kind];
       col.set(p.color);
@@ -530,6 +537,7 @@ const Bead3D: React.FC<Props> = (initial) => {
         const geo = points.geometry;
         geo.setAttribute('position', new THREE.BufferAttribute(P.slice(0, N * 3), 3));
         geo.setAttribute('color', new THREE.BufferAttribute(C.slice(0, N * 3), 3));
+        geo.setAttribute('aScale', new THREE.BufferAttribute(F.slice(0, N), 1));
         pointMat.uniforms.uRadius.value = rad;
         pointMat.uniforms.uGloss.value = oil ? 0.45 : 0.2;
       }

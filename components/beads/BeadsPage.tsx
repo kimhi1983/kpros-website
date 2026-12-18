@@ -135,7 +135,7 @@ const BeadsPage: React.FC = () => {
   const rows = (d: typeof t): [string, string][] => {
     const out: [string, string][] = [
       [d.builder.steps.type, type === 'agar' ? d.types.agar.name : d.types.oil.name],
-      [d.builder.steps.size, `${sizeMm.toFixed(1)}mm`],
+      [d.builder.steps.size, `${sizeMm.toFixed(1)}mm (±0.2mm)`],
       [d.builder.steps.content, `${fill}%`],
       [d.builder.containerRow, `${d.builder.shapes[box.shape]} · ${box.w}×${box.h}mm · ${d.builder.glassOpts[box.glass]} · ${d.builder.volume.replace('{n}', mlText)}`],
       [d.builder.steps.base, `${d.builder.baseOpts[baseKind]} · ${d.builder.baseColors[baseColor2]}`],
@@ -240,7 +240,7 @@ const BeadsPage: React.FC = () => {
               </Step>
 
               <Step n={2} title={t.builder.steps.size} hint={t.builder.sizeHint}>
-                <Range label={t.builder.steps.size} value={sizeMm} min={0.5} max={2} step={0.1} unit="mm" digits={1} onChange={setSizeMm} />
+                <Range label={t.builder.steps.size} value={sizeMm} min={0.5} max={2} step={0.5} unit="mm" digits={1} onChange={setSizeMm} />
               </Step>
 
               <Step n={3} title={t.builder.steps.content} hint={t.builder.contentHint}>
