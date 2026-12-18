@@ -130,12 +130,12 @@ const BeadsPage: React.FC = () => {
     const out: [string, string][] = [
       [d.builder.steps.type, type === 'agar' ? d.types.agar.name : d.types.oil.name],
       [d.builder.steps.size, `${sizeMm.toFixed(1)}mm (±0.2mm)`],
-      [d.builder.steps.content, `${fill}%`],
-      [d.builder.containerRow, `${d.builder.shapes[box.shape]} · ${box.w}×${box.h}mm · ${d.builder.glassOpts[box.glass]} · ${d.builder.volume.replace('{n}', mlText)}`],
-      [d.builder.steps.base, `${d.builder.baseOpts[baseKind]} · ${d.builder.baseColors[baseColor2]}`],
       [d.builder.steps.hardness, d.builder.hardOpts[hard]],
       [d.builder.colorRef, isClear ? d.builder.clear : `${color} · ${d.builder.families[classify(color).family]}`],
       ...(cands.length ? [[d.builder.cands, cands.join(', ')] as [string, string]] : []),
+      [d.builder.steps.content, `${fill}%`],
+      [d.builder.containerRow, `${d.builder.shapes[box.shape]} · ${box.w}×${box.h}mm · ${d.builder.glassOpts[box.glass]} · ${d.builder.volume.replace('{n}', mlText)}`],
+      [d.builder.steps.base, `${d.builder.baseOpts[baseKind]} · ${d.builder.baseColors[baseColor2]}`],
     ];
     if (type === 'oil') out.push([d.builder.steps.oil, oil.trim() || '—']);
     out.push([d.builder.sample, d.builder.sampleFixed]);
@@ -230,7 +230,13 @@ const BeadsPage: React.FC = () => {
                 </div>
               </Step>
 
-              <Step n={3} title={t.builder.steps.color}>
+              <Step n={3} title={t.builder.steps.hardness} hint={t.builder.hardHint}>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {LEVELS.map((l) => (<Chip key={l} active={hard === l} onClick={() => setHard(l)}>{t.builder.hardOpts[l]}</Chip>))}
+                </div>
+              </Step>
+
+              <Step n={4} title={t.builder.steps.color}>
                 <div className="flex flex-col gap-2 mt-1">
                   <span className="text-[13px] font-semibold">{t.builder.previewColor}</span>
                   <HexColorPicker value={baseColor} onChange={(h) => setColor(h, true)} brightness={brightness} onBrightness={setBrightness} labels={{ color: t.builder.colorGroup, gray: t.builder.grayGroup, brightness: t.builder.brightness, darker: t.builder.darker, lighter: t.builder.lighter }}>
@@ -275,11 +281,11 @@ const BeadsPage: React.FC = () => {
                 </div>
               </Step>
 
-              <Step n={4} title={t.builder.steps.content} hint={t.builder.contentHint}>
+              <Step n={5} title={t.builder.steps.content} hint={t.builder.contentHint}>
                 <Range label={t.builder.steps.content} value={fill} min={1} max={60} step={1} unit="%" onChange={setFill} />
               </Step>
 
-              <Step n={5} title={t.builder.steps.container} hint={t.builder.containerHint}>
+              <Step n={6} title={t.builder.steps.container} hint={t.builder.containerHint}>
                 <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2">
                   {SHAPE_KEYS.map((sh) => (<Chip key={sh} active={box.shape === sh} onClick={() => pickShape(sh)}>{t.builder.shapes[sh]}</Chip>))}
                 </div>
@@ -300,7 +306,7 @@ const BeadsPage: React.FC = () => {
                 </div>
               </Step>
 
-              <Step n={6} title={t.builder.steps.base} hint={t.builder.baseHint}>
+              <Step n={7} title={t.builder.steps.base} hint={t.builder.baseHint}>
                 <div className="grid grid-cols-2 xl:grid-cols-4 gap-x-2 gap-y-4 items-start">
                   {BASE_COLS.map((col) => (
                     <div key={col} className="flex flex-col gap-2">
@@ -317,12 +323,6 @@ const BeadsPage: React.FC = () => {
                       <span className="inline-flex items-center justify-center gap-1.5 text-[13px] xl:whitespace-nowrap"><span className="w-3.5 h-3.5 shrink-0 rounded-full border border-black/20" style={{ background: BASE_COLOR[c] }} />{t.builder.baseColors[c]}</span>
                     </Chip>
                   ))}
-                </div>
-              </Step>
-
-              <Step n={7} title={t.builder.steps.hardness} hint={t.builder.hardHint}>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {LEVELS.map((l) => (<Chip key={l} active={hard === l} onClick={() => setHard(l)}>{t.builder.hardOpts[l]}</Chip>))}
                 </div>
               </Step>
 
