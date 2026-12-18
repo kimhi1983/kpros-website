@@ -244,7 +244,7 @@ const BeadsPage: React.FC = () => {
               </Step>
 
               <Step n={3} title={t.builder.steps.content} hint={t.builder.contentHint}>
-                <Range label={t.builder.steps.content} value={fill} min={10} max={60} step={5} unit="%" onChange={setFill} />
+                <Range label={t.builder.steps.content} value={fill} min={1} max={60} step={1} unit="%" onChange={setFill} />
               </Step>
 
               <Step n={4} title={t.builder.steps.container} hint={t.builder.containerHint}>

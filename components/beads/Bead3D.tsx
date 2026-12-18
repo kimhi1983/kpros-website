@@ -48,7 +48,9 @@ export function layout(d: number, fill: number, c: ContainerCfg, base: BaseCfg, 
   const kind = BASE_KIND[base.kind];
   const core = all ? 0 : coreDepth(base.kind, d);
   // 불투명한 제형에서는 벽에 비친 비드가 줄 맞춰 보이지 않도록 더 흩뜨린다.
-  const jitter = core > 0 ? Math.max(d * 0.32 * (1 - p), step * 0.9) : d * 0.32 * (1 - p);
+  // 함량이 낮을수록 더 불규칙하게 흩어 놓아, 제형 안에 떠 있는 모습에 가깝게 한다.
+  const loose = d * (0.32 + 0.9 * (1 - p) ** 3) * (1 - p);
+  const jitter = core > 0 ? Math.max(loose, step * 0.9) : loose;
   // 보이는 깊이까지만 그린다. 불투명한 제형은 벽에 닿은 비드만 보인다.
   // 불투명한 제형: 벽에서 비드 한 층 깊이 안에 있는 비드는 벽에 닿아 보이는 것으로 본다.
   let cull = core > 0 ? Math.max(core, 2 * r) : Math.max(3 * r, (6 * r) / fill);
@@ -173,7 +175,8 @@ void main() {
   vec3 n = vec3(c.x, -c.y, sqrt(1.0 - d));
   float diff = max(dot(n, normalize(vec3(0.35, 0.6, 0.72))), 0.0);
   float spec = pow(max(dot(n, normalize(vec3(0.25, 0.45, 0.86))), 0.0), 48.0);
-  gl_FragColor = vec4(vColor * (0.62 + 0.5 * diff) + vec3(spec * uGloss), 1.0);
+  float rimD = mix(1.12, 0.72, pow(1.0 - n.z, 1.6));
+  gl_FragColor = vec4(vColor * rimD * (0.66 + 0.46 * diff) + vec3(spec * uGloss), 1.0);
   #include <colorspace_fragment>
 }`;
 
@@ -336,8 +339,8 @@ const Bead3D: React.FC<Props> = (initial) => {
       const ys = samples(c, baseT, levelY);
       add(liquidGroup, lathe(ys, ys.map((y) => rIn(c, y, wall) - 0.03), def.n, false, true),
         b.kind === 'serum' || b.kind === 'gel'
-          ? glassMat(b.color === 'white' ? '#b9cbc4' : BASE_COLOR[b.color], kind.haze * 0.6, Math.min(0.75, kind.haze + 0.4), 2)
-          : new THREE.MeshPhysicalMaterial({ color: tint, transparent: true, opacity: kind.haze, roughness: 0.05, envMapIntensity: 1.1, depthWrite: false, side: THREE.DoubleSide }), 3);
+          ? glassMat(b.color === 'white' ? '#b9cbc4' : new THREE.Color(BASE_COLOR[b.color]).multiplyScalar(0.82).getStyle(), kind.haze * 0.6 + (b.color === 'white' ? 0 : 0.3), Math.min(0.85, kind.haze + (b.color === 'white' ? 0.4 : 0.6)), 2)
+          : new THREE.MeshPhysicalMaterial({ color: tint, transparent: true, opacity: kind.haze, roughness: 0.05, envMapIntensity: 1.1, depthWrite: false, side: THREE.DoubleSide }), b.kind === 'serum' || b.kind === 'gel' ? 1 : 3);
       // 내용물 윗면이 벽을 타고 살짝 올라간 모습(메니스커스)
       const rl = rIn(c, levelY, wall), mh = Math.min(0.6, c.w * 0.02);
       add(liquidGroup, lathe([levelY - mh * 0.2, levelY + mh * 0.5, levelY + mh], [rl - mh * 1.6, rl - mh * 0.35, rl - 0.03], def.n),
@@ -352,6 +355,15 @@ const Bead3D: React.FC<Props> = (initial) => {
 
     // 비드: 개수가 적으면 구 형태(반투명, 뒤에서 앞 순서로 그림), 많으면 점 형태로 그린다.
     const beadMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.3, metalness: 0, clearcoat: 0.6, clearcoatRoughness: 0.2, envMapIntensity: 0.4 });
+    // 실제 비드처럼 가운데는 맑고 밝게, 가장자리는 진하게 보이도록 하고, 속에서 은은하게 빛이 도는 느낌을 더한다.
+    const beadLook = { uCore: { value: 1 }, uGlow: { value: 0.2 } };
+    beadMat.onBeforeCompile = (sh) => {
+      sh.uniforms.uCore = beadLook.uCore;
+      sh.uniforms.uGlow = beadLook.uGlow;
+      sh.fragmentShader = 'uniform float uCore; uniform float uGlow;\n' + sh.fragmentShader
+        .replace('#include <color_fragment>', '#include <color_fragment>\n float bf = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 1.6);\n diffuseColor.rgb *= mix(1.12, 0.7, bf);\n diffuseColor.a *= mix(uCore, 1.0, bf);')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * uGlow;');
+    };
     let beads: THREE.InstancedMesh | null = null;
     let geoKey = '';
     const pointMat = new THREE.ShaderMaterial({ vertexShader: POINT_VS, fragmentShader: POINT_FS, uniforms: { uRadius: { value: 0.5 }, uScale: { value: 1 }, uGloss: { value: 0.3 } } });
@@ -432,12 +444,14 @@ const Bead3D: React.FC<Props> = (initial) => {
         }
         if (keys.length < N) { keys = new Float32Array(N); order = new Uint32Array(N); }
         const solid = core > 0;
-        beadMat.roughness = oil ? 0.07 : 0.36;
-        beadMat.clearcoat = oil ? 1 : 0.45;
-        beadMat.clearcoatRoughness = oil ? 0.05 : 0.3;
+        beadMat.roughness = oil ? 0.06 : 0.28;
+        beadMat.clearcoat = oil ? 1 : 0.7;
+        beadMat.clearcoatRoughness = oil ? 0.04 : 0.18;
+        beadLook.uCore.value = solid ? 1 : oil ? 0.5 : 0.85;
+        beadLook.uGlow.value = oil ? 0.26 : 0.2;
         beadMat.transparent = !solid;
         beadMat.depthWrite = solid;
-        beadMat.opacity = solid ? 1 : p.clear ? 0.4 : oil ? 0.9 : 0.82;
+        beadMat.opacity = solid ? 1 : p.clear ? 0.4 : oil ? 0.95 : 0.88;
         key.shadow.normalBias = rad * 0.35;
         beadMat.needsUpdate = true;
         dirty = true;
