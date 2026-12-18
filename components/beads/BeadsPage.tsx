@@ -53,7 +53,7 @@ function canvasToPng(src: HTMLCanvasElement): string {
 }
 
 const Range: React.FC<{ label: string; value: number; min: number; max: number; step: number; unit: string; onChange: (v: number) => void; digits?: number }> = ({ label, value, min, max, step, unit, onChange, digits = 0 }) => (
-  <div className="flex flex-col gap-2.5 p-4 rounded-2xl border-2 border-ink bg-white w-full max-w-[560px]">
+  <div className="flex flex-col gap-2.5 p-4 rounded-2xl border-2 border-ink bg-white w-full">
     <div className="flex items-center justify-between">
       <strong className="text-[14px]">{label}</strong>
       <span className="font-inter text-[14px] font-bold px-2.5 py-0.5 rounded-full bg-ink text-white">{value.toFixed(digits)}{unit}</span>
@@ -318,7 +318,6 @@ const BeadsPage: React.FC = () => {
                   {BASE_KINDS.map((k) => (<Chip key={k} active={baseKind === k} onClick={() => setBaseKind(k)}>{t.builder.baseOpts[k]}</Chip>))}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <strong className="text-[14px] mr-1">{t.builder.baseColor}</strong>
                   {BASE_COLORS.map((c) => (
                     <Chip key={c} active={baseColor2 === c} onClick={() => setBaseColor2(c)}>
                       <span className="inline-flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-full border border-black/20" style={{ background: BASE_COLOR[c] }} />{t.builder.baseColors[c]}</span>
@@ -362,13 +361,13 @@ const BeadsPage: React.FC = () => {
                         );
                       })}
                     </div>
-                    <input className={`${field} max-w-[480px]`} placeholder={t.builder.activePlaceholder} value={activeName} onChange={(e) => setActiveName(e.target.value)} />
+                    <input className={field} placeholder={t.builder.activePlaceholder} value={activeName} onChange={(e) => setActiveName(e.target.value)} />
                 </>
               </Step>
 
               {type === 'oil' && (
                 <Step n={9} title={t.builder.steps.oil} hint={t.builder.oilHint}>
-                  <input className={`${field} max-w-[480px]`} placeholder={t.builder.oilPlaceholder} value={oil} onChange={(e) => setOil(e.target.value)} />
+                  <input className={field} placeholder={t.builder.oilPlaceholder} value={oil} onChange={(e) => setOil(e.target.value)} />
                 </Step>
               )}
 
@@ -398,8 +397,8 @@ const BeadsPage: React.FC = () => {
                     );
                   })}
                 </div>
-                <input className={`${field} max-w-[480px]`} placeholder={t.builder.usePlaceholder} value={useName} onChange={(e) => setUseName(e.target.value)} />
-                <div className="grid sm:grid-cols-2 gap-3 max-w-[720px]">
+                <input className={field} placeholder={t.builder.usePlaceholder} value={useName} onChange={(e) => setUseName(e.target.value)} />
+                <div className="grid sm:grid-cols-2 gap-3">
                   <div className="flex items-center justify-between gap-3 px-3.5 h-[46px] rounded-[10px] border border-line bg-ivory">
                     <span className="text-[14px] text-soft">{t.builder.sample}</span>
                     <strong className="text-[15px]">{t.builder.sampleFixed}</strong>
