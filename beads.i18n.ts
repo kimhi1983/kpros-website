@@ -14,8 +14,14 @@ export type BeadsDict = {
   };
   builder: {
     eyebrow: string; title: string; body: string;
-    steps: { type: string; size: string; hardness: string; color: string; active: string; oil: string; use: string; content: string };
+    steps: { type: string; size: string; hardness: string; color: string; active: string; oil: string; use: string; content: string; container: string; base: string };
     sizeHint: string; contentHint: string; dragHint: string;
+    containerHint: string; shapes: Record<'vial' | 'jar' | 'serum' | 'perfumeSq' | 'perfumeRd' | 'wine', string>;
+    cWidth: string; cHeight: string; cLevel: string; glassColor: string;
+    glassOpts: Record<'clear' | 'amber' | 'green' | 'blue' | 'smoke' | 'rose', string>;
+    capLabel: string; capOn: string; capOff: string; volume: string; containerRow: string;
+    baseHint: string; baseOpts: Record<'serum' | 'gel' | 'lotion' | 'cream', string>;
+    baseColor: string; baseColors: Record<'white' | 'ivory' | 'pink' | 'mint' | 'blue' | 'yellow', string>;
     hardOpts: Record<Level3, string>; hardHint: string;
     previewColor: string; previewColorNote: string;
     activePlaceholder: string; activeNote: Record<BeadType, string>; activeExample: string;
@@ -62,8 +68,14 @@ const ko: BeadsDict = {
   builder: {
     eyebrow: 'BUILD YOUR BEAD', title: '비드 직접 구성하기',
     body: '항목을 선택하면 오른쪽 미리보기와 요청 사양이 함께 바뀝니다.',
-    steps: { type: '비드 타입', size: '크기', hardness: '경도', color: '색상', active: '효능 원료', oil: '담는 오일', use: "적용 제형 · 수량", content: '비드 함량' },
+    steps: { type: '비드 타입', size: '크기', hardness: '경도', color: '색상', active: '효능 원료', oil: '담는 오일', use: "적용 제형 · 수량", content: '비드 함량', container: "유리 용기", base: "외상 (베이스 제형)" },
     sizeHint: "0.5~2.0mm 범위에서 선택해 미리 볼 수 있습니다. 최종 크기는 상담에서 확정합니다.", contentHint: "제형에 들어가는 비드 비율을 10~60% 범위에서 미리 볼 수 있습니다. 최종 함량은 상담에서 확정합니다.", dragHint: "드래그하면 용기를 돌려 볼 수 있습니다.",
+    containerHint: "원하는 용기 형태를 고르고 크기를 조절하면 미리보기에 바로 반영됩니다. 용기는 완성 이미지를 미리 보기 위한 참고 사항입니다.", shapes: {"vial": "바이알", "jar": "크림 용기", "serum": "세럼 병", "perfumeSq": "향수병 (사각)", "perfumeRd": "향수병 (원형)", "wine": "와인병"},
+    cWidth: "용기 폭", cHeight: "용기 높이", cLevel: "내용물 높이", glassColor: "유리 색",
+    glassOpts: {"clear": "투명", "amber": "앰버", "green": "그린", "blue": "블루", "smoke": "스모키", "rose": "로즈"},
+    capLabel: "뚜껑", capOn: "표시", capOff: "숨김", volume: "내용물 약 {n}mL", containerRow: "미리보기 용기(참고)",
+    baseHint: "비드가 들어가는 베이스 제형입니다. 제형이 불투명할수록 용기 벽에 닿은 비드만 보입니다.", baseOpts: {"serum": "세럼·에센스 (투명)", "gel": "젤 (반투명)", "lotion": "로션·에멀전 (유백)", "cream": "크림 (불투명)"},
+    baseColor: "베이스 색", baseColors: {"white": "화이트·무색", "ivory": "아이보리", "pink": "핑크", "mint": "민트", "blue": "블루", "yellow": "옐로"},
     hardOpts: { a: '부드럽게', b: '중간', c: '단단하게', tbd: '상담 후 결정' },
     hardHint: '경도 스탠다드는 준비 중입니다. 원하시는 방향을 알려 주시면 상담에서 확정합니다.',
     previewColor: '희망 색상 선택',
@@ -110,7 +122,7 @@ const ko: BeadsDict = {
     ],
     useLabel: "적용 제형", useNote: "비드를 적용할 제형을 선택해 주세요. 여러 개 선택할 수 있습니다.", usePlaceholder: "그 밖의 제형 (선택 입력)",
     sample: "샘플 수량", sampleFixed: "100g 고정", qty: "예상 양산 수량", qtyPlaceholder: "예상 양산 수량 (선택 입력)",
-    preview: '미리보기', previewNote: "안지름 12mm 유리 용기 기준 예시 화면이며, 실제 제품과 다를 수 있습니다.",
+    preview: '미리보기', previewNote: "선택한 용기 크기 기준 예시 화면이며, 실제 제품과 다를 수 있습니다.",
     summary: '요청 사양', code: '사양 코드', next: '이 사양으로 상담 미팅 신청',
     colors: ['무색', '로즈', '코랄', '앰버', '옐로', '그린', '민트', '블루', '바이올렛'],
   },
@@ -163,8 +175,14 @@ const en: BeadsDict = {
   builder: {
     eyebrow: 'BUILD YOUR BEAD', title: 'Build your bead',
     body: 'Each choice updates the preview and the request spec on the right.',
-    steps: { type: 'Bead type', size: 'Size', hardness: 'Hardness', color: 'Color', active: 'Active ingredient', oil: 'Oil inside', use: "Application · Quantity", content: 'Bead content' },
+    steps: { type: 'Bead type', size: 'Size', hardness: 'Hardness', color: 'Color', active: 'Active ingredient', oil: 'Oil inside', use: "Application · Quantity", content: 'Bead content', container: "Glass container", base: "Base formulation (continuous phase)" },
     sizeHint: "Choose from 0.5 to 2.0 mm and preview it. The final size is fixed in consultation.", contentHint: "Preview the share of beads in the formulation from 10% to 60%. The final content is fixed in consultation.", dragHint: "Drag to rotate the container.",
+    containerHint: "Pick a container shape and adjust its size; the preview updates right away. The container is a reference for previewing the finished look.", shapes: {"vial": "Vial", "jar": "Cream jar", "serum": "Serum bottle", "perfumeSq": "Perfume bottle (square)", "perfumeRd": "Perfume bottle (round)", "wine": "Wine bottle"},
+    cWidth: "Container width", cHeight: "Container height", cLevel: "Fill height", glassColor: "Glass color",
+    glassOpts: {"clear": "Clear", "amber": "Amber", "green": "Green", "blue": "Blue", "smoke": "Smoke", "rose": "Rose"},
+    capLabel: "Cap", capOn: "Show", capOff: "Hide", volume: "Contents approx. {n} mL", containerRow: "Preview container (reference)",
+    baseHint: "The base the beads go into. The more opaque the base, the more only beads touching the container wall are visible.", baseOpts: {"serum": "Serum · Essence (clear)", "gel": "Gel (translucent)", "lotion": "Lotion · Emulsion (milky)", "cream": "Cream (opaque)"},
+    baseColor: "Base color", baseColors: {"white": "White · Colorless", "ivory": "Ivory", "pink": "Pink", "mint": "Mint", "blue": "Blue", "yellow": "Yellow"},
     hardOpts: { a: 'Soft', b: 'Medium', c: 'Firm', tbd: 'Decide in consultation' },
     hardHint: 'Hardness standards are in preparation. Tell us the direction you want and we will fix it in consultation.',
     previewColor: 'Pick a target color',
@@ -211,7 +229,7 @@ const en: BeadsDict = {
     ],
     useLabel: "Application", useNote: "Select the formulations the beads will go into. You can pick more than one.", usePlaceholder: "Other formulation (optional)",
     sample: "Sample quantity", sampleFixed: "Fixed at 100 g", qty: "Expected production quantity", qtyPlaceholder: "Expected production quantity (optional)",
-    preview: 'Preview', previewNote: "Illustration based on a glass container with a 12 mm inner diameter; the actual product may differ.",
+    preview: 'Preview', previewNote: "Illustration based on the selected container size; the actual product may differ.",
     summary: 'Request spec', code: 'Spec code', next: 'Book a meeting with this spec',
     colors: ['Clear', 'Rose', 'Coral', 'Amber', 'Yellow', 'Green', 'Mint', 'Blue', 'Violet'],
   },
@@ -264,8 +282,14 @@ const zh: BeadsDict = {
   builder: {
     eyebrow: 'BUILD YOUR BEAD', title: '自行配置微珠',
     body: '选择各项后，右侧预览与需求规格会同步更新。',
-    steps: { type: '微珠类型', size: '粒径', hardness: '硬度', color: '颜色', active: '功效原料', oil: '所含油分', use: "应用剂型 · 数量", content: '微珠含量' },
+    steps: { type: '微珠类型', size: '粒径', hardness: '硬度', color: '颜色', active: '功效原料', oil: '所含油分', use: "应用剂型 · 数量", content: '微珠含量', container: "玻璃容器", base: "外相（基质剂型）" },
     sizeHint: "可在 0.5~2.0mm 范围内选择并预览。最终粒径在沟通时确定。", contentHint: "可在 10~60% 范围内预览微珠在剂型中的比例。最终含量在沟通时确定。", dragHint: "拖动可旋转容器。",
+    containerHint: "选择容器形状并调整尺寸，预览会立即更新。容器仅作为预览成品效果的参考。", shapes: {"vial": "小瓶", "jar": "面霜罐", "serum": "精华瓶", "perfumeSq": "香水瓶（方形）", "perfumeRd": "香水瓶（圆形）", "wine": "葡萄酒瓶"},
+    cWidth: "容器宽度", cHeight: "容器高度", cLevel: "内容物高度", glassColor: "玻璃颜色",
+    glassOpts: {"clear": "透明", "amber": "琥珀", "green": "绿色", "blue": "蓝色", "smoke": "烟灰", "rose": "玫瑰"},
+    capLabel: "瓶盖", capOn: "显示", capOff: "隐藏", volume: "内容物约 {n}mL", containerRow: "预览容器（参考）",
+    baseHint: "微珠所加入的基质剂型。剂型越不透明，越只能看到贴近容器壁的微珠。", baseOpts: {"serum": "精华（透明）", "gel": "凝胶（半透明）", "lotion": "乳液（乳白）", "cream": "面霜（不透明）"},
+    baseColor: "基质颜色", baseColors: {"white": "白色·无色", "ivory": "象牙白", "pink": "粉色", "mint": "薄荷绿", "blue": "蓝色", "yellow": "黄色"},
     hardOpts: { a: '偏软', b: '中等', c: '偏硬', tbd: '沟通后确定' },
     hardHint: '硬度标准正在准备中。请告知期望方向，沟通时确定。',
     previewColor: '选择期望颜色',
@@ -312,7 +336,7 @@ const zh: BeadsDict = {
     ],
     useLabel: "应用剂型", useNote: "请选择微珠要应用的剂型，可多选。", usePlaceholder: "其他剂型（选填）",
     sample: "样品数量", sampleFixed: "固定 100g", qty: "预计量产数量", qtyPlaceholder: "预计量产数量（选填）",
-    preview: '预览', previewNote: "以内径 12mm 玻璃容器为基准的示意画面，可能与实际产品有差异。",
+    preview: '预览', previewNote: "以所选容器尺寸为基准的示意画面，可能与实际产品有差异。",
     summary: '需求规格', code: '规格代码', next: '以此规格预约洽谈',
     colors: ['无色', '玫瑰', '珊瑚', '琥珀', '黄色', '绿色', '薄荷', '蓝色', '紫色'],
   },

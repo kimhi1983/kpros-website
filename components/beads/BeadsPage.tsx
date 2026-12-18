@@ -3,7 +3,13 @@ import { useLang } from '../../i18n';
 import { BEADS, type BeadType, type Level3 } from '../../beads.i18n';
 import BeadVisual from './BeadVisual';
 
+import { BASE_COLOR, GLASS, SHAPES, volumeMl, type BaseColor, type BaseKind, type ContainerCfg, type Glass, type Shape } from './container';
+
 const Bead3D = lazy(() => import('./Bead3D'));
+const SHAPE_KEYS = Object.keys(SHAPES) as Shape[];
+const GLASS_KEYS = Object.keys(GLASS) as Glass[];
+const BASE_KINDS: BaseKind[] = ['serum', 'gel', 'lotion', 'cream'];
+const BASE_COLORS = Object.keys(BASE_COLOR) as BaseColor[];
 import HexColorPicker, { GRAYS, cellColor, classify, hexToRgb, shade } from './HexColorPicker';
 
 const field = 'h-[46px] px-3.5 rounded-[10px] border border-[#C9C4B8] bg-white text-[15px] outline-none focus:border-forest w-full';
@@ -85,6 +91,13 @@ const BeadsPage: React.FC = () => {
   const [type, setType] = useState<BeadType>('agar');
   const [sizeMm, setSizeMm] = useState(1);
   const [fill, setFill] = useState(30);
+  const [box, setBox] = useState<ContainerCfg>({ shape: 'vial', w: SHAPES.vial.w, h: SHAPES.vial.h, level: SHAPES.vial.level, glass: 'clear', cap: true });
+  const [baseKind, setBaseKind] = useState<BaseKind>('serum');
+  const [baseColor2, setBaseColor2] = useState<BaseColor>('white');
+  const base = useMemo(() => ({ kind: baseKind, color: baseColor2 }), [baseKind, baseColor2]);
+  const pickShape = (sh: Shape) => setBox((b) => ({ ...b, shape: sh, w: SHAPES[sh].w, h: SHAPES[sh].h, level: SHAPES[sh].level }));
+  const ml = useMemo(() => volumeMl(box), [box]);
+  const mlText = ml >= 100 ? ml.toFixed(0) : ml.toFixed(1);
   const [no3d, setNo3d] = useState(false);
   const [hard, setHard] = useState<Level3>('b');
   const [baseColor, setBaseColor] = useState(() => cellColor(3, -4, 1));
@@ -117,6 +130,8 @@ const BeadsPage: React.FC = () => {
       [d.builder.steps.type, type === 'agar' ? d.types.agar.name : d.types.oil.name],
       [d.builder.steps.size, `${sizeMm.toFixed(1)}mm`],
       [d.builder.steps.content, `${fill}%`],
+      [d.builder.containerRow, `${d.builder.shapes[box.shape]} · ${box.w}×${box.h}mm · ${d.builder.glassOpts[box.glass]} · ${d.builder.volume.replace('{n}', mlText)}`],
+      [d.builder.steps.base, `${d.builder.baseOpts[baseKind]} · ${d.builder.baseColors[baseColor2]}`],
       [d.builder.steps.hardness, d.builder.hardOpts[hard]],
       [d.builder.colorRef, isClear ? d.builder.clear : `${color} · ${d.builder.families[classify(color).family]}`],
       ...(cands.length ? [[d.builder.cands, cands.join(', ')] as [string, string]] : []),
@@ -134,7 +149,7 @@ const BeadsPage: React.FC = () => {
     return out;
   };
   const lvl: Level3 = sizeMm < 0.9 ? 'a' : sizeMm < 1.5 ? 'b' : 'c';
-  const shown = useMemo(() => rows(t), [t, type, sizeMm, fill, hard, color, cands, activeName, activeSel, oil, uses, useName, qty]);
+  const shown = useMemo(() => rows(t), [t, type, sizeMm, fill, box, mlText, baseKind, baseColor2, hard, color, cands, activeName, activeSel, oil, uses, useName, qty]);
 
   const toggleUse = (i: string) => setUses((u) => (u.includes(i) ? u.filter((x) => x !== i) : [...u, i]));
   const setF = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -232,13 +247,52 @@ const BeadsPage: React.FC = () => {
                 <Range label={t.builder.steps.content} value={fill} min={10} max={60} step={5} unit="%" onChange={setFill} />
               </Step>
 
-              <Step n={4} title={t.builder.steps.hardness} hint={t.builder.hardHint}>
+              <Step n={4} title={t.builder.steps.container} hint={t.builder.containerHint}>
+                <div className="flex flex-wrap gap-2">
+                  {SHAPE_KEYS.map((sh) => (<Chip key={sh} active={box.shape === sh} onClick={() => pickShape(sh)}>{t.builder.shapes[sh]}</Chip>))}
+                </div>
+                <div className="grid lg:grid-cols-3 gap-3">
+                  <Range label={t.builder.cWidth} value={box.w} min={10} max={60} step={1} unit="mm" onChange={(v) => setBox((b) => ({ ...b, w: v }))} />
+                  <Range label={t.builder.cHeight} value={box.h} min={15} max={140} step={1} unit="mm" onChange={(v) => setBox((b) => ({ ...b, h: v }))} />
+                  <Range label={t.builder.cLevel} value={box.level} min={20} max={95} step={1} unit="%" onChange={(v) => setBox((b) => ({ ...b, level: v }))} />
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <strong className="text-[14px] mr-1">{t.builder.glassColor}</strong>
+                  {GLASS_KEYS.map((g) => (
+                    <Chip key={g} active={box.glass === g} onClick={() => setBox((b) => ({ ...b, glass: g }))}>
+                      <span className="inline-flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-full border border-black/20" style={{ background: g === 'clear' ? '#F4F8F6' : GLASS[g].color }} />{t.builder.glassOpts[g]}</span>
+                    </Chip>
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <strong className="text-[14px] mr-1">{t.builder.capLabel}</strong>
+                  <Chip active={box.cap} onClick={() => setBox((b) => ({ ...b, cap: true }))}>{t.builder.capOn}</Chip>
+                  <Chip active={!box.cap} onClick={() => setBox((b) => ({ ...b, cap: false }))}>{t.builder.capOff}</Chip>
+                  <span className="ml-2 font-inter text-[13px] font-bold px-3 py-1 rounded-full bg-forest-light text-forest">{t.builder.volume.replace('{n}', mlText)}</span>
+                </div>
+              </Step>
+
+              <Step n={5} title={t.builder.steps.base} hint={t.builder.baseHint}>
+                <div className="flex flex-wrap gap-2">
+                  {BASE_KINDS.map((k) => (<Chip key={k} active={baseKind === k} onClick={() => setBaseKind(k)}>{t.builder.baseOpts[k]}</Chip>))}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <strong className="text-[14px] mr-1">{t.builder.baseColor}</strong>
+                  {BASE_COLORS.map((c) => (
+                    <Chip key={c} active={baseColor2 === c} onClick={() => setBaseColor2(c)}>
+                      <span className="inline-flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-full border border-black/20" style={{ background: BASE_COLOR[c] }} />{t.builder.baseColors[c]}</span>
+                    </Chip>
+                  ))}
+                </div>
+              </Step>
+
+              <Step n={6} title={t.builder.steps.hardness} hint={t.builder.hardHint}>
                 <div className="flex flex-wrap gap-2">
                   {LEVELS.map((l) => (<Chip key={l} active={hard === l} onClick={() => setHard(l)}>{t.builder.hardOpts[l]}</Chip>))}
                 </div>
               </Step>
 
-              <Step n={5} title={t.builder.steps.color}>
+              <Step n={7} title={t.builder.steps.color}>
                 <div className="flex flex-col gap-2 mt-1">
                   <span className="text-[13px] font-semibold">{t.builder.previewColor}</span>
                   <HexColorPicker value={baseColor} onChange={(h) => setColor(h, true)} brightness={brightness} onBrightness={setBrightness} labels={{ color: t.builder.colorGroup, gray: t.builder.grayGroup, brightness: t.builder.brightness, darker: t.builder.darker, lighter: t.builder.lighter }}>
@@ -283,7 +337,7 @@ const BeadsPage: React.FC = () => {
                 </div>
               </Step>
 
-              <Step n={6} title={t.builder.steps.active}>
+              <Step n={8} title={t.builder.steps.active}>
                 <p className="text-[14px] font-semibold text-forest">{t.builder.activeNote[type]}</p>
                 <>
                     <p className="text-[13px] leading-[1.55] text-soft">{t.builder.activeExample}</p>
@@ -317,12 +371,12 @@ const BeadsPage: React.FC = () => {
               </Step>
 
               {type === 'oil' && (
-                <Step n={7} title={t.builder.steps.oil} hint={t.builder.oilHint}>
+                <Step n={9} title={t.builder.steps.oil} hint={t.builder.oilHint}>
                   <input className={`${field} max-w-[480px]`} placeholder={t.builder.oilPlaceholder} value={oil} onChange={(e) => setOil(e.target.value)} />
                 </Step>
               )}
 
-              <Step n={type === 'oil' ? 8 : 7} title={t.builder.steps.use} hint={t.builder.useNote}>
+              <Step n={type === 'oil' ? 10 : 9} title={t.builder.steps.use} hint={t.builder.useNote}>
                 <div className="grid sm:grid-cols-2 2xl:grid-cols-3 gap-3">
                   {t.builder.useAreas.map((g, a) => {
                     const n = g.items.filter((_, i) => uses.includes(`${a}:${i}`)).length;
@@ -369,13 +423,14 @@ const BeadsPage: React.FC = () => {
                   <BeadVisual type={type} size={lvl} color={color} className="w-full h-auto max-w-[300px] mx-auto" />
                 ) : (
                   <Suspense fallback={<div className="w-full aspect-square" />}>
-                    <Bead3D type={type} sizeMm={sizeMm} fill={fill / 100} color={color} clear={isClear} onFail={() => setNo3d(true)} className="w-full aspect-square" />
+                    <Bead3D type={type} sizeMm={sizeMm} fill={fill / 100} color={color} clear={isClear} container={box} base={base} onFail={() => setNo3d(true)} className="w-full aspect-square" />
                   </Suspense>
                 )}
               </div>
               <div className="flex flex-wrap justify-center gap-2 -mt-2 font-inter text-[13px] font-bold">
                 <span className="px-3 py-1 rounded-full bg-ink text-white">{sizeMm.toFixed(1)}mm</span>
                 <span className="px-3 py-1 rounded-full bg-ink text-white">{fill}%</span>
+                <span className="px-3 py-1 rounded-full bg-white border border-line text-ink">{t.builder.shapes[box.shape]} {box.w}×{box.h}mm</span>
               </div>
               <p className="text-[12px] leading-[1.6] text-soft text-center">{!no3d && <>{t.builder.dragHint}<br /></>}{t.builder.previewNote}</p>
               <div className="flex flex-col">

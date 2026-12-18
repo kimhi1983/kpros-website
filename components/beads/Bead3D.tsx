@@ -3,17 +3,15 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { BeadType } from '../../beads.i18n';
+import { BASE_COLOR, BASE_KIND, GLASS, SHAPES, areaK, coreDepth, dims, profile, rIn, type BaseCfg, type ContainerCfg } from './container';
 
-// 단위는 mm. 유리 용기 안지름 12mm, 내용물 높이 20mm 기준으로 비드 크기 비율을 맞춘다.
-export const JAR_INNER_MM = 12;
-const R = JAR_INNER_MM / 2;
-const LIQUID_H = 20;
-const JAR_H = 24.5;
-const WALL = 0.8;
-const MAX_BEADS = typeof window !== "undefined" && window.innerWidth < 768 ? 12000 : 24000;
+// 단위는 mm. 용기와 비드를 같은 축척으로 그린다.
+const SMALL = typeof window !== 'undefined' && window.innerWidth < 768;
+const MESH_MAX = SMALL ? 9000 : 20000; // 이 개수까지는 구 형태로, 넘으면 점 형태로 그린다
+const POINT_MAX = SMALL ? 120000 : 300000;
 const PACK = 0.7405; // 면심입방 최밀 충전율
 
-type Props = { type: BeadType; sizeMm: number; fill: number; color: string; clear?: boolean; onFail?: () => void; className?: string };
+type Props = { type: BeadType; sizeMm: number; fill: number; color: string; clear?: boolean; container: ContainerCfg; base: BaseCfg; onFail?: () => void; className?: string };
 
 // 격자 좌표마다 고정된 난수를 만들어, 함량을 올리면 기존 비드는 그대로 두고 새 비드만 더해지게 한다.
 function hash(i: number, j: number, k: number, s: number) {
@@ -24,55 +22,167 @@ function hash(i: number, j: number, k: number, s: number) {
   return (h >>> 0) / 4294967296;
 }
 
-function layout(d: number, fill: number) {
+let bufP = new Float32Array(0), bufD = new Float32Array(0);
+
+export function layout(d: number, fill: number, c: ContainerCfg, base: BaseCfg, maxCount = POINT_MAX, all = false) {
   const r = d / 2;
+  const n = SHAPES[c.shape].n;
+  const { wall, baseT, levelY } = dims(c);
+  const y0 = baseT + r, y1 = levelY - r;
+  if (y1 <= y0) return { P: bufP, D: bufD, count: 0 };
   // 벽 쪽에는 비드 중심이 들어갈 수 없으므로, 그만큼 안쪽을 더 채워 전체 부피 기준 함량을 맞춘다.
-  const usable = ((R - r) / R) ** 2 * ((LIQUID_H - d) / LIQUID_H);
-  const need = fill / PACK / usable;
+  const S = 160, dyS = (levelY - baseT) / S;
+  const rs = new Float32Array(S);
+  let full = 0, usableV = 0;
+  for (let i = 0; i < S; i++) {
+    const y = baseT + (i + 0.5) * dyS;
+    const ri = rIn(c, y, wall);
+    rs[i] = ri;
+    full += ri * ri;
+    if (y >= y0 && y <= y1) usableV += Math.max(0, ri - r) ** 2;
+  }
+  const need = fill / PACK / Math.max(0.05, usableV / full);
   const p = Math.min(1, need);
   // 큰 비드·높은 함량에서는 격자를 조금 좁혀(최대 10%) 선택한 함량에 가깝게 맞춘다.
-  const step = (d / Math.SQRT2) * (need > 1 ? Math.max(0.9, need ** (-1 / 3)) : 1); // 면심입방 격자의 반 격자 간격
-  const jitter = d * 0.32 * (1 - p);
-  const cy = LIQUID_H / 2;
-  const S = Math.hypot(R, cy);
-  const n = Math.ceil(S / step) + 1;
-  // 격자 축이 화면과 나란해 보이지 않도록 고정 각도로 돌린다.
-  const m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0.61, 0.37, 0.83)).elements;
-  const pos: number[] = [];
-  const depth: number[] = [];
-  const lim = R - r;
-  for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (let k = -n; k <= n; k++) {
-    if ((i + j + k) & 1) continue;
-    if (hash(i, j, k, 1) >= p) continue;
-    const a = i * step + (hash(i, j, k, 2) - 0.5) * jitter;
-    const b = j * step + (hash(i, j, k, 3) - 0.5) * jitter;
-    const c = k * step + (hash(i, j, k, 4) - 0.5) * jitter;
-    const x = m[0] * a + m[4] * b + m[8] * c;
-    const y = m[1] * a + m[5] * b + m[9] * c + cy;
-    const z = m[2] * a + m[6] * b + m[10] * c;
-    const rho = Math.hypot(x, z);
-    if (rho > lim || y < r || y > LIQUID_H - r) continue;
-    pos.push(x, y, z);
-    depth.push(Math.min(lim - rho, LIQUID_H - r - y));
+  const step = (d / Math.SQRT2) * (need > 1 ? Math.max(0.9, need ** (-1 / 3)) : 1);
+  const kind = BASE_KIND[base.kind];
+  const core = all ? 0 : coreDepth(base.kind, d);
+  // 불투명한 제형에서는 벽에 비친 비드가 줄 맞춰 보이지 않도록 더 흩뜨린다.
+  const jitter = core > 0 ? Math.max(d * 0.32 * (1 - p), step * 0.9) : d * 0.32 * (1 - p);
+  // 보이는 깊이까지만 그린다. 불투명한 제형은 벽에 닿은 비드만 보인다.
+  // 불투명한 제형: 벽에서 비드 한 층 깊이 안에 있는 비드는 벽에 닿아 보이는 것으로 본다.
+  let cull = core > 0 ? Math.max(core, 2 * r) : Math.max(3 * r, (6 * r) / fill);
+  if (!core && kind.fog) cull = Math.min(cull, kind.fog * 3);
+  if (all) cull = 1e9; // 검증용: 보이지 않는 비드까지 모두 센다
+  const k2 = areaK(n);
+  const density = p / (2 * step ** 3); // 채워진 격자점 밀도(개/mm³)
+  const shellCount = (L: number) => {
+    let v = 0;
+    for (let i = 0; i < S; i++) { const a = Math.max(0, rs[i] - r); const b = Math.max(0, a - L); v += k2 * (a * a - b * b) * dyS; }
+    return v * density;
+  };
+  let est = shellCount(cull);
+  if (est > maxCount) {
+    let lo = 0, hi = cull;
+    for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; if (shellCount(m) > maxCount) hi = m; else lo = m; }
+    cull = lo;
+    est = maxCount;
   }
-  let count = depth.length;
-  let keep: Uint8Array | null = null;
-  if (count > MAX_BEADS) {
-    // 촘촘할 때는 안쪽 비드가 보이지 않으므로 표면에 가까운 비드만 그린다.
-    const cut = Float32Array.from(depth).sort()[MAX_BEADS];
-    keep = new Uint8Array(count);
-    let c = 0;
-    for (let i = 0; i < count; i++) if (depth[i] < cut) { keep[i] = 1; c++; }
-    count = c;
+  const cap = Math.ceil(est * 1.3) + 4000;
+  if (bufD.length < cap) { bufP = new Float32Array(cap * 3); bufD = new Float32Array(cap); }
+  const P = bufP, D = bufD;
+  const cs = Math.cos(0.6), sn = Math.sin(0.6);
+  const round = n === 2;
+  let count = 0;
+  const layers = Math.floor((y1 - y0) / step);
+  for (let j = 0; j <= layers && count < cap; j++) {
+    const yj = y0 + j * step;
+    const lim = rIn(c, yj, wall) - r;
+    if (lim <= 0) continue;
+    const top = y1 - yj;
+    const ext = round ? lim : lim * 1.42;
+    const m = Math.ceil(ext / step) + 1;
+    const inner = lim - cull - jitter;
+    for (let i = -m; i <= m && count < cap; i++) {
+      for (let k = -m + ((i + j - m) & 1); k <= m; k += 2) {
+        const a = i * step, b = k * step;
+        const q = a * a + b * b;
+        if (q > ext * ext) continue;
+        // 안쪽 깊은 곳은 보이지 않으므로 건너뛴다(윗면 근처는 제외).
+        if (round && top > cull + jitter && inner > 0 && q < inner * inner) continue;
+        if (hash(i, j, k, 1) >= p) continue;
+        let x = a * cs + b * sn + (hash(i, j, k, 2) - 0.5) * jitter;
+        let z = -a * sn + b * cs + (hash(i, j, k, 4) - 0.5) * jitter;
+        let y = Math.min(y1, Math.max(y0, yj + (hash(i, j, k, 3) - 0.5) * jitter));
+        const rho = round ? Math.sqrt(x * x + z * z) : Math.pow(Math.pow(Math.abs(x), n) + Math.pow(Math.abs(z), n), 1 / n);
+        if (rho > lim) continue;
+        let dep = Math.min(lim - rho, y1 - y);
+        if (dep > cull) continue;
+        if (core > 0) {
+          // 불투명한 제형에서는 벽 가까이 있는 비드가 유리에 닿아 보이도록 벽 쪽으로 붙인다.
+          const nd = (dep / cull) * core * 0.6;
+          if (lim - rho <= y1 - y) { if (rho > 1e-6) { const sc = (lim - nd) / rho; x *= sc; z *= sc; } } else y = y1 - nd;
+          dep = nd;
+        }
+        if (count >= cap) break;
+        P[count * 3] = x; P[count * 3 + 1] = y; P[count * 3 + 2] = z;
+        D[count] = dep;
+        count++;
+      }
+    }
   }
-  return { pos, depth, keep, count };
+  return { P, D, count };
 }
 
-const Bead3D: React.FC<Props> = ({ type, sizeMm, fill, color, clear, onFail, className }) => {
+// 높이별 반지름으로 회전체(단면은 원 또는 둥근 사각)를 만든다.
+function lathe(ys: number[], rs: number[], n: number, capB = false, capT = false, seg = 88) {
+  const pos: number[] = [], idx: number[] = [];
+  const e = 2 / n;
+  const ring = (y: number, r: number) => {
+    for (let s = 0; s <= seg; s++) {
+      const th = (s / seg) * Math.PI * 2;
+      const c = Math.cos(th), si = Math.sin(th);
+      pos.push(r * Math.sign(c) * Math.pow(Math.abs(c), e), y, r * Math.sign(si) * Math.pow(Math.abs(si), e));
+    }
+  };
+  for (let i = 0; i < ys.length; i++) ring(ys[i], rs[i]);
+  for (let i = 0; i < ys.length - 1; i++) for (let s = 0; s < seg; s++) {
+    const a = i * (seg + 1) + s, b = a + seg + 1;
+    idx.push(a, b, a + 1, b, b + 1, a + 1);
+  }
+  const fan = (y: number, r: number, up: boolean) => {
+    const start = pos.length / 3;
+    ring(y, r);
+    const center = pos.length / 3;
+    pos.push(0, y, 0);
+    for (let s = 0; s < seg; s++) { if (up) idx.push(center, start + s + 1, start + s); else idx.push(center, start + s, start + s + 1); }
+  };
+  if (capB) fan(ys[0], rs[0], false);
+  if (capT) fan(ys[ys.length - 1], rs[rs.length - 1], true);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+function samples(c: ContainerCfg, from: number, to: number) {
+  const ts = new Set<number>();
+  for (let i = 0; i <= 72; i++) ts.add(from + ((to - from) * i) / 72);
+  for (const [t] of SHAPES[c.shape].pts) { const y = t * c.h; if (y > from && y < to) ts.add(y); }
+  return [...ts].sort((a, b) => a - b);
+}
+
+const POINT_VS = `
+attribute vec3 color;
+uniform float uRadius; uniform float uScale;
+varying vec3 vColor;
+void main() {
+  vColor = color;
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  gl_PointSize = max(1.6, uRadius * uScale / -mv.z);
+  gl_Position = projectionMatrix * mv;
+}`;
+const POINT_FS = `
+varying vec3 vColor;
+uniform float uGloss;
+void main() {
+  vec2 c = gl_PointCoord * 2.0 - 1.0;
+  float d = dot(c, c);
+  if (d > 1.0) discard;
+  vec3 n = vec3(c.x, -c.y, sqrt(1.0 - d));
+  float diff = max(dot(n, normalize(vec3(0.35, 0.6, 0.72))), 0.0);
+  float spec = pow(max(dot(n, normalize(vec3(0.25, 0.45, 0.86))), 0.0), 48.0);
+  gl_FragColor = vec4(vColor * (0.62 + 0.5 * diff) + vec3(spec * uGloss), 1.0);
+  #include <colorspace_fragment>
+}`;
+
+const Bead3D: React.FC<Props> = (initial) => {
+  const { type, sizeMm, fill, color, clear, container, base, onFail, className } = initial;
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<{ update: (p: Props) => void } | null>(null);
-  const props = useRef<Props>({ type, sizeMm, fill, color, clear });
-  props.current = { type, sizeMm, fill, color, clear };
+  const props = useRef<Props>(initial);
+  props.current = initial;
 
   useEffect(() => {
     const el = host.current;
@@ -99,10 +209,9 @@ const Bead3D: React.FC<Props> = ({ type, sizeMm, fill, color, clear, onFail, cla
     key.position.set(26, 44, 30);
     scene.add(key);
 
-    const camera = new THREE.PerspectiveCamera(28, 1, 1, 400);
-    camera.position.set(0, JAR_H / 2 + 15, 62);
+    const camera = new THREE.PerspectiveCamera(28, 1, 1, 2000);
+    camera.position.set(0, 20, 80);
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0, JAR_H / 2 - 0.5, 0);
     controls.enableZoom = false;
     controls.enablePan = false;
     controls.enableDamping = true;
@@ -112,61 +221,100 @@ const Bead3D: React.FC<Props> = ({ type, sizeMm, fill, color, clear, onFail, cla
     controls.autoRotateSpeed = 0.9;
     renderer.domElement.style.touchAction = 'pan-y';
 
-    // 유리 용기
-    const glass = new THREE.MeshPhysicalMaterial({ color: 0xdde8e3, transparent: true, opacity: 0.15, roughness: 0.03, metalness: 0, envMapIntensity: 1.3, side: THREE.DoubleSide, depthWrite: false });
-    const wall = new THREE.Mesh(new THREE.CylinderGeometry(R + WALL, R + WALL, JAR_H, 96, 1, true), glass);
-    wall.position.y = JAR_H / 2;
-    wall.renderOrder = 5;
-    const inner = new THREE.Mesh(new THREE.CylinderGeometry(R, R, JAR_H, 96, 1, true), glass.clone());
-    (inner.material as THREE.MeshPhysicalMaterial).opacity = 0.04;
-    inner.position.y = JAR_H / 2;
-    inner.renderOrder = 4;
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(R + WALL, R + WALL - 0.4, 1.8, 96), new THREE.MeshPhysicalMaterial({ color: 0xd6e2dc, transparent: true, opacity: 0.5, roughness: 0.05, envMapIntensity: 1.4, depthWrite: false }));
-    base.position.y = -0.9;
-    base.renderOrder = 0;
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(R + WALL / 2, WALL / 2, 16, 96), new THREE.MeshPhysicalMaterial({ color: 0xd3e0da, transparent: true, opacity: 0.7, roughness: 0.03, envMapIntensity: 1.5, depthWrite: false }));
-    rim.rotation.x = Math.PI / 2;
-    rim.position.y = JAR_H;
-    rim.renderOrder = 6;
-    // 내용물(투명 제형)
-    const liquid = new THREE.Mesh(new THREE.CylinderGeometry(R - 0.04, R - 0.04, LIQUID_H, 96), new THREE.MeshPhysicalMaterial({ color: 0xf2f6f1, transparent: true, opacity: 0.1, roughness: 0.02, envMapIntensity: 1.2, depthWrite: false }));
-    liquid.position.y = LIQUID_H / 2;
-    liquid.renderOrder = 1;
-    const surface = new THREE.Mesh(new THREE.CircleGeometry(R - 0.04, 96), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.2, roughness: 0.02, envMapIntensity: 1.8, depthWrite: false, side: THREE.DoubleSide }));
-    surface.rotation.x = -Math.PI / 2;
-    surface.position.y = LIQUID_H;
-    surface.renderOrder = 3;
-    const level = new THREE.Mesh(new THREE.TorusGeometry(R - 0.06, 0.07, 8, 96), new THREE.MeshBasicMaterial({ color: 0xb9cbc2, transparent: true, opacity: 0.8 }));
-    level.rotation.x = Math.PI / 2;
-    level.position.y = LIQUID_H;
     // 바닥 그림자
     const sc = document.createElement('canvas');
     sc.width = sc.height = 128;
-    const g = sc.getContext('2d')!;
-    const grad = g.createRadialGradient(64, 64, 8, 64, 64, 64);
+    const g2 = sc.getContext('2d')!;
+    const grad = g2.createRadialGradient(64, 64, 8, 64, 64, 64);
     grad.addColorStop(0, 'rgba(40,50,44,0.26)');
     grad.addColorStop(0.55, 'rgba(40,50,44,0.10)');
     grad.addColorStop(1, 'rgba(40,50,44,0)');
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 128, 128);
-    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(R * 3.3, R * 3.3), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
+    g2.fillStyle = grad;
+    g2.fillRect(0, 0, 128, 128);
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
     shadow.rotation.x = -Math.PI / 2;
-    shadow.position.y = -1.85;
-    scene.add(shadow, base, liquid, surface, level, inner, wall, rim);
+    shadow.position.y = -0.05;
+    shadow.renderOrder = -1;
+    scene.add(shadow);
 
-    // 비드
+    const glassGroup = new THREE.Group(), liquidGroup = new THREE.Group();
+    scene.add(liquidGroup, glassGroup);
+    const clearGroup = (grp: THREE.Group) => {
+      for (const o of [...grp.children]) {
+        const m = o as THREE.Mesh;
+        m.geometry.dispose();
+        (m.material as THREE.Material).dispose();
+        grp.remove(o);
+      }
+    };
+    const add = (grp: THREE.Group, geo: THREE.BufferGeometry, mat: THREE.Material, order: number) => {
+      const m = new THREE.Mesh(geo, mat);
+      m.renderOrder = order;
+      grp.add(m);
+    };
+    const glassMat = (color2: string, opacity: number) => new THREE.MeshPhysicalMaterial({ color: color2, transparent: true, opacity, roughness: 0.03, metalness: 0, envMapIntensity: 1.3, side: THREE.DoubleSide, depthWrite: false });
+
+    const buildGlass = (c: ContainerCfg) => {
+      clearGroup(glassGroup);
+      const def = SHAPES[c.shape], gl = GLASS[c.glass];
+      const { wall, baseT } = dims(c);
+      const yo = samples(c, 0, c.h);
+      add(glassGroup, lathe(yo, yo.map((y) => profile(c.shape, y / c.h) * c.w / 2), def.n, true), glassMat(gl.color, gl.opacity), 5);
+      const yi = samples(c, baseT, c.h);
+      add(glassGroup, lathe(yi, yi.map((y) => rIn(c, y, wall)), def.n, true), glassMat(gl.color, gl.opacity * 0.35), 4);
+      const rt = profile(c.shape, 1) * c.w / 2;
+      add(glassGroup, lathe([c.h, c.h], [Math.max(0.3, rt - wall), rt], def.n), glassMat(gl.color, Math.min(0.85, gl.opacity + 0.4)), 6);
+      if (c.cap) for (const part of def.caps) {
+        const r = part.rf * c.w / 2, ya = part.yf * c.h, yb = ya + part.hf * c.h, bev = Math.min(r * 0.12, (yb - ya) * 0.2);
+        add(glassGroup, lathe([ya, yb - bev, yb], [r, r, r - bev], part.n ?? def.n, true, true),
+          new THREE.MeshStandardMaterial({ color: part.color, metalness: part.metal, roughness: part.rough, envMapIntensity: 1 }), 0);
+      }
+      shadow.scale.setScalar(c.w * 1.75);
+      // 용기 전체가 화면에 들어오도록 거리를 맞추고, 보던 방향은 유지한다.
+      const topY = c.h * (c.cap ? 1 + Math.max(0, ...def.caps.map((p) => p.yf + p.hf - 1)) : 1);
+      const target = new THREE.Vector3(0, topY * 0.5, 0);
+      const span = Math.max(topY * 1.24, c.w * 1.8);
+      const dist = span / (2 * Math.tan((camera.fov * Math.PI) / 360));
+      const dirV = camera.position.clone().sub(controls.target);
+      if (dirV.lengthSq() < 1e-6) dirV.set(0, 0.25, 1);
+      camera.position.copy(target).add(dirV.normalize().multiplyScalar(dist));
+      controls.target.copy(target);
+      camera.near = dist / 50;
+      camera.far = dist * 6;
+      camera.updateProjectionMatrix();
+    };
+
+    const buildLiquid = (c: ContainerCfg, b: BaseCfg, core: number) => {
+      clearGroup(liquidGroup);
+      const def = SHAPES[c.shape], kind = BASE_KIND[b.kind];
+      const { wall, baseT, levelY } = dims(c);
+      const tint = b.kind === 'serum' && b.color === 'white' ? '#f2f6f1' : BASE_COLOR[b.color];
+      const ys = samples(c, baseT, levelY);
+      add(liquidGroup, lathe(ys, ys.map((y) => rIn(c, y, wall) - 0.03), def.n, false, true),
+        new THREE.MeshPhysicalMaterial({ color: tint, transparent: true, opacity: kind.haze, roughness: 0.05, envMapIntensity: 1.1, depthWrite: false, side: THREE.DoubleSide }), 3);
+      if (core > 0) {
+        const yc = samples(c, baseT, levelY - core);
+        add(liquidGroup, lathe(yc, yc.map((y) => Math.max(0.05, rIn(c, y, wall) - core)), def.n, true, true),
+          new THREE.MeshStandardMaterial({ color: tint, roughness: 0.55, metalness: 0, envMapIntensity: 0.5, side: THREE.DoubleSide }), 0);
+      }
+    };
+
+    // 비드: 개수가 적으면 구 형태(반투명, 뒤에서 앞 순서로 그림), 많으면 점 형태로 그린다.
     const beadMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.3, metalness: 0, clearcoat: 0.6, clearcoatRoughness: 0.2, envMapIntensity: 0.4 });
     let beads: THREE.InstancedMesh | null = null;
     let geoKey = '';
-    const dummy = new THREE.Object3D();
-    const col = new THREE.Color();
-    // 반투명 비드는 뒤에서 앞 순서로 그려야 하므로, 시점이 바뀔 때마다 순서를 다시 정한다.
-    let P = new Float32Array(0), K = new Float32Array(0), keys = new Float32Array(0), order = new Uint32Array(0);
-    let N = 0, rad = 0.5, dirty = true;
-    const base2 = new THREE.Color();
+    const pointMat = new THREE.ShaderMaterial({ vertexShader: POINT_VS, fragmentShader: POINT_FS, uniforms: { uRadius: { value: 0.5 }, uScale: { value: 1 }, uGloss: { value: 0.3 } } });
+    const points = new THREE.Points(new THREE.BufferGeometry(), pointMat);
+    points.frustumCulled = false;
+    points.visible = false;
+    points.renderOrder = 2;
+    scene.add(points);
+
+    let P = bufP, C = new Float32Array(0), keys = new Float32Array(0), order = new Uint32Array(0);
+    let N = 0, rad = 0.5, dirty = true, meshMode = true;
     const dir = new THREE.Vector3(), last = new THREE.Vector3();
     const write = () => {
-      if (!beads) return;
+      if (!beads || !meshMode) return;
       camera.getWorldDirection(dir);
       if (!dirty && dir.dot(last) > 0.9985) return;
       last.copy(dir);
@@ -174,53 +322,79 @@ const Bead3D: React.FC<Props> = ({ type, sizeMm, fill, color, clear, onFail, cla
       for (let i = 0; i < N; i++) { keys[i] = P[i * 3] * dir.x + P[i * 3 + 1] * dir.y + P[i * 3 + 2] * dir.z; order[i] = i; }
       order.subarray(0, N).sort((a, b) => keys[b] - keys[a]);
       const M = beads.instanceMatrix.array as Float32Array;
-      const C = beads.instanceColor!.array as Float32Array;
+      const IC = beads.instanceColor!.array as Float32Array;
       for (let n2 = 0; n2 < N; n2++) {
         const i = order[n2], o = n2 * 16;
         M[o] = rad; M[o + 1] = 0; M[o + 2] = 0; M[o + 3] = 0;
         M[o + 4] = 0; M[o + 5] = rad; M[o + 6] = 0; M[o + 7] = 0;
         M[o + 8] = 0; M[o + 9] = 0; M[o + 10] = rad; M[o + 11] = 0;
         M[o + 12] = P[i * 3]; M[o + 13] = P[i * 3 + 1]; M[o + 14] = P[i * 3 + 2]; M[o + 15] = 1;
-        C[n2 * 3] = base2.r * K[i]; C[n2 * 3 + 1] = base2.g * K[i]; C[n2 * 3 + 2] = base2.b * K[i];
+        IC[n2 * 3] = C[i * 3]; IC[n2 * 3 + 1] = C[i * 3 + 1]; IC[n2 * 3 + 2] = C[i * 3 + 2];
       }
       beads.count = N;
       beads.instanceMatrix.needsUpdate = true;
       beads.instanceColor!.needsUpdate = true;
     };
+
+    let glassKey = '', liquidKey = '';
+    const col = new THREE.Color(), baseCol = new THREE.Color();
     const update = (p: Props) => {
-      const { pos, depth, keep, count } = layout(p.sizeMm, p.fill);
-      const detail = count > 9000 ? 1 : count > 2500 ? 2 : 4;
-      const key2 = `${detail}:${Math.max(count, 1)}`;
-      if (!beads || geoKey !== key2) {
-        if (beads) { scene.remove(beads); beads.geometry.dispose(); }
-        beads = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, detail), beadMat, Math.max(count, 1));
-        beads.frustumCulled = false;
-        beads.renderOrder = 2;
-        beads.setColorAt(0, col.set(0xffffff));
-        scene.add(beads);
-        geoKey = key2;
+      const c = p.container, b = p.base;
+      const gk = `${c.shape}|${c.w}|${c.h}|${c.glass}|${c.cap}`;
+      if (gk !== glassKey) { buildGlass(c); glassKey = gk; }
+      const core = coreDepth(b.kind, p.sizeMm);
+      const lk = `${gk}|${c.level}|${b.kind}|${b.color}|${core}`;
+      if (lk !== liquidKey) { buildLiquid(c, b, core); liquidKey = lk; }
+
+      const out = layout(p.sizeMm, p.fill, c, b);
+      P = out.P; N = out.count; rad = p.sizeMm / 2;
+      if (C.length < N * 3) C = new Float32Array(Math.ceil(N * 1.2) * 3);
+      const kind = BASE_KIND[b.kind];
+      col.set(p.color);
+      baseCol.set(BASE_COLOR[b.color]);
+      for (let i = 0; i < N; i++) {
+        // 안쪽 비드는 조금 어둡게, 불투명한 제형에서는 깊이에 따라 제형 색에 묻히게 한다.
+        const k = 0.7 + 0.3 * Math.exp(-out.D[i] / (p.sizeMm * 1.4));
+        const f = core > 0 ? 1 - Math.exp(-out.D[i] / (core * 1.6)) : kind.fog ? 1 - Math.exp(-out.D[i] / kind.fog) : 0;
+        C[i * 3] = col.r * k * (1 - f) + baseCol.r * f;
+        C[i * 3 + 1] = col.g * k * (1 - f) + baseCol.g * f;
+        C[i * 3 + 2] = col.b * k * (1 - f) + baseCol.b * f;
       }
       const oil = p.type === 'oil';
-      beadMat.roughness = oil ? 0.07 : 0.36;
-      beadMat.clearcoat = oil ? 1 : 0.45;
-      beadMat.clearcoatRoughness = oil ? 0.05 : 0.3;
-      beadMat.transparent = true;
-      beadMat.depthWrite = false;
-      beadMat.opacity = p.clear ? 0.35 : oil ? 0.78 : 0.66;
-      beadMat.needsUpdate = true;
-      base2.set(p.color);
-      rad = p.sizeMm / 2;
-      if (P.length < count * 3) { P = new Float32Array(count * 3); K = new Float32Array(count); keys = new Float32Array(count); order = new Uint32Array(count); }
-      N = 0;
-      for (let i = 0; i < depth.length; i++) {
-        if (keep && !keep[i]) continue;
-        P[N * 3] = pos[i * 3]; P[N * 3 + 1] = pos[i * 3 + 1]; P[N * 3 + 2] = pos[i * 3 + 2];
-        // 안쪽에 있는 비드일수록 조금 어둡게 해서 깊이감을 준다.
-        K[N] = 0.7 + 0.3 * Math.exp(-depth[i] / (p.sizeMm * 1.4));
-        N++;
+      meshMode = N <= MESH_MAX;
+      el.dataset.beads = `${N}:${meshMode ? 'mesh' : 'points'}`;
+      points.visible = !meshMode;
+      if (beads) beads.visible = meshMode;
+      if (meshMode) {
+        const detail = N > 9000 ? 1 : N > 2500 ? 2 : 4;
+        const key2 = `${detail}:${Math.max(N, 1)}`;
+        if (!beads || geoKey !== key2) {
+          if (beads) { scene.remove(beads); beads.geometry.dispose(); }
+          beads = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, detail), beadMat, Math.max(N, 1));
+          beads.frustumCulled = false;
+          beads.renderOrder = 2;
+          beads.setColorAt(0, new THREE.Color(0xffffff));
+          scene.add(beads);
+          geoKey = key2;
+        }
+        if (keys.length < N) { keys = new Float32Array(N); order = new Uint32Array(N); }
+        const solid = core > 0;
+        beadMat.roughness = oil ? 0.07 : 0.36;
+        beadMat.clearcoat = oil ? 1 : 0.45;
+        beadMat.clearcoatRoughness = oil ? 0.05 : 0.3;
+        beadMat.transparent = !solid;
+        beadMat.depthWrite = solid;
+        beadMat.opacity = solid ? 1 : p.clear ? 0.35 : oil ? 0.78 : 0.66;
+        beadMat.needsUpdate = true;
+        dirty = true;
+        write();
+      } else {
+        const geo = points.geometry;
+        geo.setAttribute('position', new THREE.BufferAttribute(P.slice(0, N * 3), 3));
+        geo.setAttribute('color', new THREE.BufferAttribute(C.slice(0, N * 3), 3));
+        pointMat.uniforms.uRadius.value = rad;
+        pointMat.uniforms.uGloss.value = oil ? 0.45 : 0.2;
       }
-      dirty = true;
-      write();
     };
     api.current = { update };
     update(props.current);
@@ -245,6 +419,7 @@ const Bead3D: React.FC<Props> = ({ type, sizeMm, fill, color, clear, onFail, cla
       if (!visible || document.hidden) return;
       controls.update();
       write();
+      pointMat.uniforms.uScale.value = renderer.domElement.height * camera.projectionMatrix.elements[5];
       renderer.render(scene, camera);
     };
     tick();
@@ -278,7 +453,7 @@ const Bead3D: React.FC<Props> = ({ type, sizeMm, fill, color, clear, onFail, cla
   useEffect(() => {
     const id = requestAnimationFrame(() => api.current?.update(props.current));
     return () => cancelAnimationFrame(id);
-  }, [type, sizeMm, fill, color, clear]);
+  }, [type, sizeMm, fill, color, clear, container, base]);
 
   return <div ref={host} className={className} />;
 };
