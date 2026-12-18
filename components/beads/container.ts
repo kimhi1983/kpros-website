@@ -1,7 +1,7 @@
 // 미리보기 용기의 형태·크기 계산. three.js 없이 쓸 수 있도록 순수 계산만 둔다. 단위는 mm.
-export type Shape = 'vial' | 'jar' | 'jarSq' | 'serum' | 'dropperSq' | 'pump' | 'toner' | 'mist' | 'ampoule' | 'lipTube'
-  | 'perfumeSq' | 'perfumeRd' | 'teardrop' | 'decanter'
-  | 'wine' | 'champagne' | 'milk' | 'testTube' | 'flask' | 'roundFlask';
+export type Shape = 'serum' | 'dropperSq' | 'heavyBlow' | 'pump' | 'airless' | 'toner' | 'mist' | 'oilBottle'
+  | 'jar' | 'jarSq' | 'eyeJar' | 'capsuleJar' | 'ampoule' | 'vial' | 'mini' | 'rollOn' | 'lipTube' | 'bigPump' | 'flipCap'
+  | 'perfumeSq' | 'perfumeRd' | 'teardrop' | 'wine';
 export type ShapeGroup = 'cosmetic' | 'design' | 'bottle';
 export type Glass = 'clear' | 'amber' | 'green' | 'blue' | 'smoke' | 'rose';
 export type BaseKind = 'serum' | 'gel' | 'lotion' | 'cream';
@@ -48,30 +48,36 @@ export const SHAPES: Record<Shape, ShapeDef> = {
     caps: [{ yf: 0.89, hf: 0.14, rf: 0.56, ...SILVER }] },
   mist: { pts: [[0, 0.94], [0.02, 1], [0.82, 1], [0.87, 0.85], [0.9, 0.5], [1, 0.5]], n: 2, w: 26, h: 100, level: 74, baseK: 0.03,
     caps: [{ yf: 0.92, hf: 0.08, rf: 0.56, ...SILVER }, { yf: 1, hf: 0.1, rf: 0.42, ...WHITE }] },
+  heavyBlow: { pts: [[0, 0.97], [0.03, 1], [0.7, 1], [0.78, 0.9], [0.84, 0.5], [0.87, 0.42], [1, 0.42]], n: 2, w: 40, h: 90, level: 62, baseK: 0.16,
+    caps: [{ yf: 0.9, hf: 0.1, rf: 0.5, ...GOLD }, { yf: 1, hf: 0.1, rf: 0.4, ...WHITE }] },
+  airless: { pts: [[0, 0.96], [0.02, 1], [0.84, 1], [0.86, 0.6], [1, 0.6]], n: 2, w: 30, h: 110, level: 70, baseK: 0.04,
+    caps: [{ yf: 0.88, hf: 0.1, rf: 0.64, ...SILVER }, { yf: 0.98, hf: 0.06, rf: 0.2, ...WHITE }, { yf: 1.04, hf: 0.07, rf: 0.5, ...WHITE }] },
+  oilBottle: { pts: [[0, 0.95], [0.02, 1], [0.5, 1], [0.6, 0.8], [0.7, 0.45], [0.78, 0.36], [1, 0.36]], n: 2, w: 36, h: 110, level: 48, baseK: 0.04,
+    caps: [{ yf: 0.9, hf: 0.12, rf: 0.44, ...BLACK }] },
+  eyeJar: { pts: [[0, 0.95], [0.05, 1], [0.68, 1], [0.74, 0.9], [1, 0.9]], n: 2, w: 34, h: 28, level: 62, baseK: 0.12,
+    caps: [{ yf: 0.72, hf: 0.32, rf: 1.03, ...GOLD }] },
+  capsuleJar: { pts: [[0, 0.9], [0.06, 1], [0.62, 1], [0.7, 0.94], [1, 0.94]], n: 2, w: 60, h: 30, level: 64, baseK: 0.1,
+    caps: [{ yf: 0.68, hf: 0.36, rf: 1.03, ...WHITE }] },
+  mini: { pts: [[0, 0.94], [0.03, 1], [0.74, 1], [0.82, 0.7], [0.86, 0.62], [1, 0.62]], n: 2, w: 18, h: 44, level: 70, baseK: 0.05,
+    caps: [{ yf: 0.88, hf: 0.16, rf: 0.68, ...GOLD }] },
+  rollOn: { pts: [[0, 0.9], [0.03, 1], [0.8, 1], [0.86, 0.82], [1, 0.82]], n: 2, w: 16, h: 70, level: 74, baseK: 0.05,
+    caps: [{ yf: 0.86, hf: 0.34, rf: 1.02, ...SILVER }] },
+  bigPump: { pts: [[0, 0.95], [0.02, 1], [0.74, 1], [0.8, 0.92], [0.86, 0.5], [1, 0.5]], n: 2, w: 56, h: 135, level: 66, baseK: 0.03,
+    caps: [{ yf: 0.9, hf: 0.1, rf: 0.56, ...WHITE }, { yf: 1, hf: 0.08, rf: 0.14, ...WHITE }, { yf: 1.08, hf: 0.06, rf: 0.46, ...WHITE }] },
+  flipCap: { pts: [[0, 0.95], [0.02, 1], [0.8, 1], [0.86, 0.9], [0.9, 0.7], [1, 0.7]], n: 2, w: 40, h: 100, level: 72, baseK: 0.04,
+    caps: [{ yf: 0.9, hf: 0.14, rf: 0.74, ...WHITE }] },
   ampoule: { pts: [[0, 0.6], [0.03, 0.92], [0.08, 1], [0.5, 1], [0.58, 0.8], [0.64, 0.42], [0.68, 0.36], [0.72, 0.5], [0.8, 0.6], [0.86, 0.5], [0.95, 0.24], [1, 0.2]], n: 2, w: 16, h: 80, level: 46, baseK: 0.03,
     caps: [] },
   lipTube: { pts: [[0, 0.9], [0.02, 1], [0.9, 1], [0.93, 0.8], [1, 0.8]], n: 2, w: 14, h: 90, level: 80, baseK: 0.03,
     caps: [{ yf: 0.9, hf: 0.3, rf: 1.02, ...BLACK }] },
   teardrop: { pts: [[0, 0.7], [0.03, 0.9], [0.1, 1], [0.2, 0.97], [0.4, 0.78], [0.6, 0.5], [0.74, 0.3], [0.8, 0.24], [1, 0.24]], n: 2, w: 46, h: 84, level: 52, baseK: 0.06,
     caps: [{ yf: 0.9, hf: 0.1, rf: 0.29, ...GOLD }, { yf: 1, hf: 0.12, rf: 0.24, ...GOLD }] },
-  decanter: { pts: [[0, 0.97], [0.03, 1], [0.6, 1], [0.66, 0.92], [0.72, 0.5], [0.76, 0.36], [0.96, 0.36], [1, 0.44]], n: 5, w: 52, h: 90, level: 48, baseK: 0.1,
-    caps: [{ yf: 0.98, hf: 0.06, rf: 0.34, ...CRYSTAL, n: 2 }, { yf: 1.04, hf: 0.16, rf: 0.46, ...CRYSTAL, n: 2 }] },
-  champagne: { pts: [[0, 0.95], [0.015, 1], [0.42, 1], [0.52, 0.9], [0.66, 0.52], [0.78, 0.36], [0.9, 0.33], [1, 0.36]], n: 2, w: 36, h: 120, level: 60, baseK: 0.03,
-    caps: [{ yf: 0.82, hf: 0.2, rf: 0.43, ...GOLD }] },
-  milk: { pts: [[0, 0.95], [0.02, 1], [0.55, 1], [0.68, 0.82], [0.78, 0.62], [0.92, 0.62], [0.96, 0.68], [1, 0.68]], n: 2, w: 40, h: 90, level: 64, baseK: 0.03,
-    caps: [{ yf: 0.95, hf: 0.07, rf: 0.73, ...WHITE }] },
-  testTube: { pts: [[0, 0.3], [0.02, 0.58], [0.05, 0.8], [0.09, 0.93], [0.95, 0.93], [0.98, 1], [1, 1]], n: 2, w: 16, h: 90, level: 70, baseK: 0.02,
-    caps: [{ yf: 0.96, hf: 0.1, rf: 0.86, ...CORK }] },
-  flask: { pts: [[0, 0.94], [0.02, 1], [0.06, 0.98], [0.62, 0.34], [0.7, 0.3], [0.96, 0.3], [1, 0.36]], n: 2, w: 50, h: 80, level: 40, baseK: 0.03,
-    caps: [{ yf: 0.97, hf: 0.1, rf: 0.28, ...CORK }] },
-  roundFlask: { pts: [[0, 0.3], [0.03, 0.6], [0.1, 0.86], [0.22, 1], [0.34, 0.96], [0.46, 0.8], [0.56, 0.5], [0.62, 0.32], [0.66, 0.28], [0.97, 0.28], [1, 0.33]], n: 2, w: 54, h: 86, level: 40, baseK: 0.03,
-    caps: [{ yf: 0.97, hf: 0.1, rf: 0.26, ...CORK }] },
 };
 
 export const SHAPE_GROUPS: Record<ShapeGroup, Shape[]> = {
-  cosmetic: ['vial', 'jar', 'jarSq', 'serum', 'dropperSq', 'pump', 'toner', 'mist', 'ampoule', 'lipTube'],
-  design: ['perfumeSq', 'perfumeRd', 'teardrop', 'decanter'],
-  bottle: ['wine', 'champagne', 'milk', 'testTube', 'flask', 'roundFlask'],
+  cosmetic: ['serum', 'dropperSq', 'heavyBlow', 'pump', 'airless', 'toner', 'mist', 'oilBottle', 'jar', 'jarSq', 'eyeJar', 'capsuleJar', 'ampoule', 'vial', 'mini', 'rollOn', 'lipTube', 'bigPump', 'flipCap'],
+  design: ['perfumeSq', 'perfumeRd', 'teardrop'],
+  bottle: ['wine'],
 };
 
 export const GLASS: Record<Glass, { color: string; opacity: number }> = {

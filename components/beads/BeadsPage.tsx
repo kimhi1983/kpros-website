@@ -91,7 +91,7 @@ const BeadsPage: React.FC = () => {
   const [type, setType] = useState<BeadType>('agar');
   const [sizeMm, setSizeMm] = useState(1);
   const [fill, setFill] = useState(30);
-  const [box, setBox] = useState<ContainerCfg>({ shape: 'vial', w: SHAPES.vial.w, h: SHAPES.vial.h, level: SHAPES.vial.level, glass: 'clear', cap: true });
+  const [box, setBox] = useState<ContainerCfg>({ shape: 'serum', w: SHAPES.serum.w, h: SHAPES.serum.h, level: SHAPES.serum.level, glass: 'clear', cap: true });
   const [baseKind, setBaseKind] = useState<BaseKind>('serum');
   const [baseColor2, setBaseColor2] = useState<BaseColor>('white');
   const base = useMemo(() => ({ kind: baseKind, color: baseColor2 }), [baseKind, baseColor2]);
