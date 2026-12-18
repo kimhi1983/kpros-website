@@ -196,12 +196,12 @@ const BeadsPage: React.FC = () => {
         <img src="/beads/grok-trio.webp" alt="" className="hidden lg:block absolute right-0 top-0 h-full w-auto max-w-none"
           style={{ WebkitMaskImage: 'linear-gradient(to right, transparent 0%, #000 22%)', maskImage: 'linear-gradient(to right, transparent 0%, #000 22%)' }} />
         <div className="container-page relative py-16 md:py-24 lg:min-h-[620px] grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6 flex flex-col gap-6">
+          <div className="lg:col-span-7 flex flex-col gap-6">
             <span className="self-start inline-flex px-3 py-1.5 rounded-full bg-ink/10 text-[12px] md:text-[13px] font-semibold tracking-[0.08em] font-inter">{t.hero.badge}</span>
-            <h1 className="text-[34px] md:text-[48px] xl:text-[54px] font-black leading-[1.15] tracking-[-0.02em]">
-              {t.hero.title.map((line, i) => (<React.Fragment key={i}>{i > 0 && <br />}{line}</React.Fragment>))}
+            <h1 className={`font-black leading-[1.15] tracking-[-0.02em] ${lang === 'ko' ? 'text-[30px] md:text-[44px] xl:text-[38px] 2xl:text-[48px] xl:whitespace-nowrap' : 'text-[34px] md:text-[48px] xl:text-[54px]'}`}>
+              {t.hero.title.map((line, i) => (<React.Fragment key={i}>{i > 0 && (lang === 'ko' ? <> <br className="xl:hidden" /></> : <br />)}{line}</React.Fragment>))}
             </h1>
-            <p className="text-[16px] md:text-[18px] leading-[1.7] text-ink/75 max-w-[560px]">{t.hero.body}</p>
+            <p className={`leading-[1.7] text-ink/75 ${lang === 'ko' ? 'text-[16px] md:text-[18px] xl:text-[15px] 2xl:text-[18px] xl:whitespace-nowrap' : 'text-[16px] md:text-[18px] max-w-[560px]'}`}>{t.hero.body}</p>
             <div className="flex flex-col sm:flex-row gap-3">
               <a href="#builder" className="btn-primary">{t.hero.cta1}</a>
               <a href="#request" className="btn-outline">{t.hero.cta2}</a>
