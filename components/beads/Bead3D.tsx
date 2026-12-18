@@ -325,7 +325,7 @@ const Bead3D: React.FC<Props> = (initial) => {
     // 유리 표면에 비치는 조명 반사만 따로 더해 그린다.
     // 맑은 유리: 유리 자체에는 색이 없고 표면 반사만 얹는다. 정면은 거의 보이지 않고 윤곽선과 조명 반사만 드러난다.
     const refGlass = (strength = 0.55, edgeA = 0.3) => {
-      const m = new THREE.MeshPhysicalMaterial({ color: 0x000000, metalness: 0, roughness: 0, ior: 1.5, specularIntensity: 1, envMapIntensity: strength, transparent: true, opacity: 1, side: THREE.DoubleSide, depthWrite: false, blending: dark ? THREE.AdditiveBlending : THREE.NormalBlending });
+      const m = new THREE.MeshPhysicalMaterial({ color: dark ? 0x000000 : 0xd3dedb, metalness: 0, roughness: 0, ior: 1.5, specularIntensity: 1, envMapIntensity: strength, transparent: true, opacity: 1, side: THREE.DoubleSide, depthWrite: false, blending: dark ? THREE.AdditiveBlending : THREE.NormalBlending });
       // 어두운 배경에서는 반사광만 더해 그리고, 밝은 배경에서는 윤곽에 가는 선이 보이게 한다.
       if (!dark) m.onBeforeCompile = (sh) => {
         sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>',
