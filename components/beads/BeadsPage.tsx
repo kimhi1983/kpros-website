@@ -343,8 +343,8 @@ const BeadsPage: React.FC = () => {
                   <BeadVisual type={type} size={lvl} color={color} className="w-full h-auto max-w-[300px] mx-auto" />
                 ) : (
                   <div className="relative" onPointerDown={() => setTurned(true)}>
-                  <Suspense fallback={<div className="w-full aspect-[4/5] lg:aspect-auto lg:h-[82vh] lg:min-h-[540px]" />}>
-                      <Bead3D type={type} sizeMm={sizeMm} fill={viewFill(fill) / 100} color={color} clear={isClear} container={box} base={base} zoom={zoom} onFail={() => setNo3d(true)} className="w-full aspect-[4/5] lg:aspect-auto lg:h-[82vh] lg:min-h-[540px] rounded-2xl overflow-hidden" />
+                  <Suspense fallback={<div className="w-full aspect-[4/5] lg:aspect-auto lg:h-[calc(100vh-19rem)] lg:min-h-[380px]" />}>
+                      <Bead3D type={type} sizeMm={sizeMm} fill={viewFill(fill) / 100} color={color} clear={isClear} container={box} base={base} zoom={zoom} onFail={() => setNo3d(true)} className="w-full aspect-[4/5] lg:aspect-auto lg:h-[calc(100vh-19rem)] lg:min-h-[380px] rounded-2xl overflow-hidden" />
                     </Suspense>
                     <div className="absolute top-3 left-3 flex items-center gap-1 p-1 rounded-full bg-white border border-[#C9C4B8] shadow-sm" onPointerDown={(e) => e.stopPropagation()}>
                       <span className="pl-2.5 pr-1 text-[12px] font-bold text-ink whitespace-nowrap">{t.builder.capLabel}</span>
@@ -375,19 +375,20 @@ const BeadsPage: React.FC = () => {
                 <span className="px-3 py-1 rounded-full bg-white border border-line text-ink">{t.builder.shapes[box.shape]} {box.w}×{box.h}mm</span>
               </div>
               <p className="text-[12px] leading-[1.6] text-soft text-center">{!no3d && <>{t.builder.dragHint}<br /></>}{t.builder.previewNote}</p>
-              <div className="flex flex-col">
-                <strong className="text-[15px] pb-2 border-b border-ink">{t.builder.summary}</strong>
-                <dl className="flex flex-col">
-                  {shown.map(([k, v]) => (
-                    <div key={k} className="flex gap-4 py-2.5 border-b border-line text-[14px]">
-                      <dt className="w-[42%] shrink-0 text-soft">{k}</dt>
-                      <dd className="font-semibold break-words min-w-0">{v.replace(/ · /g, '\u00a0· ').replace(/약 /g, '약\u00a0')}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-              <a href="#request" className="btn-primary">{t.builder.next}</a>
             </aside>
+          </div>
+
+          <div className="flex flex-col gap-5 p-5 md:p-7 rounded-3xl bg-ivory border border-line">
+            <strong className="text-[16px] pb-2.5 border-b border-ink">{t.builder.summary}</strong>
+            <dl className="grid md:grid-cols-2 gap-x-10">
+              {shown.map(([k, v]) => (
+                <div key={k} className="flex gap-4 py-2.5 border-b border-line text-[14px]">
+                  <dt className="w-[38%] shrink-0 text-soft">{k}</dt>
+                  <dd className="font-semibold break-words min-w-0">{v.replace(/ · /g, '\u00a0· ').replace(/약 /g, '약\u00a0')}</dd>
+                </div>
+              ))}
+            </dl>
+            <a href="#request" className="btn-primary md:self-center md:px-16">{t.builder.next}</a>
           </div>
         </div>
       </section>
