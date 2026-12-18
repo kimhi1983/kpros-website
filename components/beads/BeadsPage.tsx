@@ -192,31 +192,29 @@ const BeadsPage: React.FC = () => {
   return (
     <main>
       {/* Hero */}
-      <section id="top" className="bg-ink text-white">
-        <div className="container-page py-16 md:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <section id="top" className="relative overflow-hidden text-ink" style={{ background: '#F8EEE4' }}>
+        <img src="/beads/grok-trio.webp" alt="" className="hidden lg:block absolute right-0 top-0 h-full w-auto max-w-none"
+          style={{ WebkitMaskImage: 'linear-gradient(to right, transparent 0%, #000 22%)', maskImage: 'linear-gradient(to right, transparent 0%, #000 22%)' }} />
+        <div className="container-page relative py-16 md:py-24 lg:min-h-[620px] grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 flex flex-col gap-6">
-            <span className="self-start inline-flex px-3 py-1.5 rounded-full bg-white/15 text-[12px] md:text-[13px] font-semibold tracking-[0.08em] font-inter">{t.hero.badge}</span>
+            <span className="self-start inline-flex px-3 py-1.5 rounded-full bg-ink/10 text-[12px] md:text-[13px] font-semibold tracking-[0.08em] font-inter">{t.hero.badge}</span>
             <h1 className="text-[34px] md:text-[48px] xl:text-[54px] font-black leading-[1.15] tracking-[-0.02em]">
               {t.hero.title.map((line, i) => (<React.Fragment key={i}>{i > 0 && <br />}{line}</React.Fragment>))}
             </h1>
-            <p className="text-[16px] md:text-[18px] leading-[1.7] text-white/80 max-w-[560px]">{t.hero.body}</p>
+            <p className="text-[16px] md:text-[18px] leading-[1.7] text-ink/75 max-w-[560px]">{t.hero.body}</p>
             <div className="flex flex-col sm:flex-row gap-3">
               <a href="#builder" className="btn-primary">{t.hero.cta1}</a>
-              <a href="#request" className="btn-outline !border-white !text-white hover:!bg-white hover:!text-ink">{t.hero.cta2}</a>
+              <a href="#request" className="btn-outline">{t.hero.cta2}</a>
             </div>
           </div>
-          <div className="lg:col-span-6">
-            <img src="/beads/grok-hero.webp" alt="" width={1280} height={720} className="w-full h-auto lg:scale-[1.18] lg:origin-center"
-              style={{ WebkitMaskImage: 'radial-gradient(ellipse 56% 58% at 50% 52%, #000 52%, transparent 100%)', maskImage: 'radial-gradient(ellipse 56% 58% at 50% 52%, #000 52%, transparent 100%)' }} />
-          </div>
         </div>
+        <img src="/beads/grok-trio.webp" alt="" className="lg:hidden w-full h-auto" />
       </section>
 
       <section className="bg-white pt-8 md:pt-12">
-        <div className="container-page grid grid-cols-2 md:grid-cols-[2fr_1fr_1fr] gap-3 md:gap-5">
-          <img src="/beads/grok-trio.webp" alt="" loading="lazy" className="col-span-2 md:col-span-1 w-full h-[200px] md:h-[320px] 2xl:h-[380px] object-cover rounded-3xl" />
-          <img src="/beads/grok-macro.webp" alt="" loading="lazy" className="w-full h-[170px] md:h-[320px] 2xl:h-[380px] object-cover rounded-3xl" />
-          <img src="/beads/grok-jar.webp" alt="" loading="lazy" className="w-full h-[170px] md:h-[320px] 2xl:h-[380px] object-cover rounded-3xl" />
+        <div className="container-page grid grid-cols-[3fr_2fr] md:grid-cols-[2fr_1fr] gap-3 md:gap-5">
+          <img src="/beads/grok-macro.webp" alt="" loading="lazy" className="w-full h-[200px] md:h-[380px] 2xl:h-[460px] object-cover rounded-3xl" />
+          <img src="/beads/grok-jar.webp" alt="" loading="lazy" className="w-full h-[200px] md:h-[380px] 2xl:h-[460px] object-cover rounded-3xl" style={{ objectPosition: '50% 58%' }} />
         </div>
       </section>
 
