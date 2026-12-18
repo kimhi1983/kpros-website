@@ -1,4 +1,4 @@
-import type { Shape, ShapeGroup } from './components/beads/container';
+import type { BaseOpt, Shape, ShapeGroup } from './components/beads/container';
 import type { Lang } from './i18n';
 
 export type BeadType = 'agar' | 'oil';
@@ -22,7 +22,7 @@ export type BeadsDict = {
     cWidth: string; cHeight: string; cLevel: string; glassColor: string;
     glassOpts: Record<'clear' | 'amber' | 'green' | 'blue' | 'smoke' | 'rose', string>;
     capLabel: string; capOn: string; capOff: string; volume: string; containerRow: string;
-    baseHint: string; baseOpts: Record<'serum' | 'gel' | 'lotion' | 'cream', string>;
+    baseHint: string; baseOpts: Record<BaseOpt, string>;
     baseColor: string; baseColors: Record<'white' | 'ivory' | 'pink' | 'mint' | 'blue' | 'yellow', string>;
     hardOpts: Record<Level3, string>; hardHint: string;
     previewColor: string; previewColorNote: string;
@@ -76,7 +76,7 @@ const ko: BeadsDict = {
     cWidth: "용기 폭", cHeight: "용기 높이", cLevel: "내용물 높이", glassColor: "용기 색상",
     glassOpts: {"clear": "투명", "amber": "앰버", "green": "그린", "blue": "블루", "smoke": "스모키", "rose": "로즈"},
     capLabel: "뚜껑", capOn: "표시", capOff: "숨김", volume: "내용물 약 {n}mL", containerRow: "미리보기 용기(참고)",
-    baseHint: "비드가 들어가는 베이스 제형입니다. 제형이 불투명할수록 용기 벽에 닿은 비드만 보입니다.", baseOpts: {"serum": "세럼·에센스 (투명)", "gel": "젤 (반투명)", "lotion": "로션·에멀전 (유백)", "cream": "크림 (불투명)"},
+    baseHint: "비드가 들어가는 베이스 제형입니다. 제형이 불투명할수록 용기 벽에 닿은 비드만 보입니다. 미리보기는 제형의 투명도에 따라 달라집니다.", baseOpts: {"toner": "토너·미스트 (투명)", "serum": "세럼·에센스 (투명)", "gel": "젤 (반투명)", "lotion": "로션·에멀전 (유백)", "cream": "크림 (불투명)", "cleanser": "클렌징 젤·폼 (반투명)", "shampooClear": "샴푸·바디워시 (투명)", "shampooPearl": "샴푸·바디워시 (펄·유백)", "treatment": "트리트먼트·컨디셔너 (불투명)"},
     baseColor: "베이스 색", baseColors: {"white": "화이트·무색", "ivory": "아이보리", "pink": "핑크", "mint": "민트", "blue": "블루", "yellow": "옐로"},
     hardOpts: { a: '부드럽게', b: '중간', c: '단단하게', tbd: '상담 후 결정' },
     hardHint: '경도 스탠다드는 준비 중입니다. 원하시는 방향을 알려 주시면 상담에서 확정합니다.',
@@ -183,7 +183,7 @@ const en: BeadsDict = {
     cWidth: "Container width", cHeight: "Container height", cLevel: "Fill height", glassColor: "Container color",
     glassOpts: {"clear": "Clear", "amber": "Amber", "green": "Green", "blue": "Blue", "smoke": "Smoke", "rose": "Rose"},
     capLabel: "Cap", capOn: "Show", capOff: "Hide", volume: "Contents approx. {n} mL", containerRow: "Preview container (reference)",
-    baseHint: "The base the beads go into. The more opaque the base, the more only beads touching the container wall are visible.", baseOpts: {"serum": "Serum · Essence (clear)", "gel": "Gel (translucent)", "lotion": "Lotion · Emulsion (milky)", "cream": "Cream (opaque)"},
+    baseHint: "The base the beads go into. The more opaque the base, the more only beads touching the container wall are visible. The preview changes with the transparency of the base.", baseOpts: {"toner": "Toner · Mist (clear)", "serum": "Serum · Essence (clear)", "gel": "Gel (translucent)", "lotion": "Lotion · Emulsion (milky)", "cream": "Cream (opaque)", "cleanser": "Cleansing gel · Foam (translucent)", "shampooClear": "Shampoo · Body wash (clear)", "shampooPearl": "Shampoo · Body wash (pearly)", "treatment": "Treatment · Conditioner (opaque)"},
     baseColor: "Base color", baseColors: {"white": "White · Colorless", "ivory": "Ivory", "pink": "Pink", "mint": "Mint", "blue": "Blue", "yellow": "Yellow"},
     hardOpts: { a: 'Soft', b: 'Medium', c: 'Firm', tbd: 'Decide in consultation' },
     hardHint: 'Hardness standards are in preparation. Tell us the direction you want and we will fix it in consultation.',
@@ -290,7 +290,7 @@ const zh: BeadsDict = {
     cWidth: "容器宽度", cHeight: "容器高度", cLevel: "内容物高度", glassColor: "容器颜色",
     glassOpts: {"clear": "透明", "amber": "琥珀", "green": "绿色", "blue": "蓝色", "smoke": "烟灰", "rose": "玫瑰"},
     capLabel: "瓶盖", capOn: "显示", capOff: "隐藏", volume: "内容物约 {n}mL", containerRow: "预览容器（参考）",
-    baseHint: "微珠所加入的基质剂型。剂型越不透明，越只能看到贴近容器壁的微珠。", baseOpts: {"serum": "精华（透明）", "gel": "凝胶（半透明）", "lotion": "乳液（乳白）", "cream": "面霜（不透明）"},
+    baseHint: "微珠所加入的基质剂型。剂型越不透明，越只能看到贴近容器壁的微珠。预览效果随剂型的透明度而变化。", baseOpts: {"toner": "爽肤水·喷雾（透明）", "serum": "精华（透明）", "gel": "凝胶（半透明）", "lotion": "乳液（乳白）", "cream": "面霜（不透明）", "cleanser": "洁面啫喱·洁面乳（半透明）", "shampooClear": "洗发水·沐浴露（透明）", "shampooPearl": "洗发水·沐浴露（珠光·乳白）", "treatment": "护发素（不透明）"},
     baseColor: "基质颜色", baseColors: {"white": "白色·无色", "ivory": "象牙白", "pink": "粉色", "mint": "薄荷绿", "blue": "蓝色", "yellow": "黄色"},
     hardOpts: { a: '偏软', b: '中等', c: '偏硬', tbd: '沟通后确定' },
     hardHint: '硬度标准正在准备中。请告知期望方向，沟通时确定。',

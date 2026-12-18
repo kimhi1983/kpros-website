@@ -3,12 +3,12 @@ import { useLang } from '../../i18n';
 import { BEADS, type BeadType, type Level3 } from '../../beads.i18n';
 import BeadVisual from './BeadVisual';
 
-import { BASE_COLOR, GLASS, SHAPES, SHAPE_GROUPS, volumeMl, type BaseColor, type BaseKind, type ContainerCfg, type Glass, type Shape } from './container';
+import { BASE_COLOR, BASE_OPTS, GLASS, SHAPES, SHAPE_GROUPS, volumeMl, type BaseColor, type BaseOpt, type ContainerCfg, type Glass, type Shape } from './container';
 
 const Bead3D = lazy(() => import('./Bead3D'));
 const SHAPE_KEYS = Object.values(SHAPE_GROUPS).flat() as Shape[];
 const GLASS_KEYS = Object.keys(GLASS) as Glass[];
-const BASE_KINDS: BaseKind[] = ['serum', 'gel', 'lotion', 'cream'];
+const BASE_KINDS = Object.keys(BASE_OPTS) as BaseOpt[];
 const BASE_COLORS = Object.keys(BASE_COLOR) as BaseColor[];
 import HexColorPicker, { GRAYS, cellColor, classify, hexToRgb, shade } from './HexColorPicker';
 
@@ -92,9 +92,9 @@ const BeadsPage: React.FC = () => {
   const [sizeMm, setSizeMm] = useState(1);
   const [fill, setFill] = useState(30);
   const [box, setBox] = useState<ContainerCfg>({ shape: 'serum', w: SHAPES.serum.w, h: SHAPES.serum.h, level: SHAPES.serum.level, glass: 'clear', cap: true });
-  const [baseKind, setBaseKind] = useState<BaseKind>('serum');
+  const [baseKind, setBaseKind] = useState<BaseOpt>('serum');
   const [baseColor2, setBaseColor2] = useState<BaseColor>('white');
-  const base = useMemo(() => ({ kind: baseKind, color: baseColor2 }), [baseKind, baseColor2]);
+  const base = useMemo(() => ({ kind: BASE_OPTS[baseKind], color: baseColor2 }), [baseKind, baseColor2]);
   const pickShape = (sh: Shape) => setBox((b) => ({ ...b, shape: sh, w: SHAPES[sh].w, h: SHAPES[sh].h, level: SHAPES[sh].level }));
   const ml = useMemo(() => volumeMl(box), [box]);
   const mlText = ml >= 100 ? ml.toFixed(0) : ml.toFixed(1);

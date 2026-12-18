@@ -7,6 +7,11 @@ export type Glass = 'clear' | 'amber' | 'green' | 'blue' | 'smoke' | 'rose';
 export type BaseKind = 'serum' | 'gel' | 'lotion' | 'cream';
 export type BaseColor = 'white' | 'ivory' | 'pink' | 'mint' | 'blue' | 'yellow';
 export interface ContainerCfg { shape: Shape; w: number; h: number; level: number; glass: Glass; cap: boolean }
+export type BaseOpt = 'toner' | 'serum' | 'gel' | 'cleanser' | 'shampooClear' | 'shampooPearl' | 'lotion' | 'treatment' | 'cream';
+/** 화면에 보이는 제형 이름 → 렌더링에 쓰는 투명도 분류 */
+export const BASE_OPTS: Record<BaseOpt, BaseKind> = {
+  toner: 'serum', serum: 'serum', gel: 'gel', cleanser: 'gel', shampooClear: 'serum', shampooPearl: 'lotion', lotion: 'lotion', treatment: 'cream', cream: 'cream',
+};
 export interface BaseCfg { kind: BaseKind; color: BaseColor }
 export interface CapPart { yf: number; hf: number; rf: number; color: string; metal: number; rough: number; n?: number }
 
