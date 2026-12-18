@@ -10,7 +10,7 @@ const MESH_MAX = SMALL ? 9000 : 20000; // 이 개수까지는 구 형태로, 넘
 const POINT_MAX = SMALL ? 120000 : 300000;
 const PACK = 0.7405; // 면심입방 최밀 충전율
 
-type Props = { type: BeadType; sizeMm: number; fill: number; color: string; clear?: boolean; container: ContainerCfg; base: BaseCfg; onFail?: () => void; className?: string };
+type Props = { type: BeadType; sizeMm: number; fill: number; color: string; clear?: boolean; container: ContainerCfg; base: BaseCfg; zoom?: { f: number; id: number }; onFail?: () => void; className?: string };
 
 // 격자 좌표마다 고정된 난수를 만들어, 함량을 올리면 기존 비드는 그대로 두고 새 비드만 더해지게 한다.
 function hash(i: number, j: number, k: number, s: number) {
@@ -180,9 +180,9 @@ void main() {
 }`;
 
 const Bead3D: React.FC<Props> = (initial) => {
-  const { type, sizeMm, fill, color, clear, container, base, onFail, className } = initial;
+  const { type, sizeMm, fill, color, clear, container, base, zoom, onFail, className } = initial;
   const host = useRef<HTMLDivElement>(null);
-  const api = useRef<{ update: (p: Props) => void } | null>(null);
+  const api = useRef<{ update: (p: Props) => void; zoom: (f: number) => void } | null>(null);
   const props = useRef<Props>(initial);
   props.current = initial;
 
@@ -236,8 +236,13 @@ const Bead3D: React.FC<Props> = (initial) => {
 
     const camera = new THREE.PerspectiveCamera(28, 1, 1, 2000);
     camera.position.set(0, 20, 80);
+    // 휠은 Ctrl(⌘)을 누른 때만 확대·축소에 쓰고, 그 외에는 페이지 스크롤이 그대로 되게 한다.
+    const wheelGate = (e: WheelEvent) => { if (!e.ctrlKey && !e.metaKey) e.stopImmediatePropagation(); };
+    renderer.domElement.addEventListener('wheel', wheelGate, { capture: true });
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableZoom = false;
+    controls.enableZoom = true;
+    controls.zoomSpeed = 0.9;
+    let fitDist = 80;
     controls.enablePan = false;
     controls.enableDamping = true;
     controls.minPolarAngle = 0.75;
@@ -351,6 +356,9 @@ const Bead3D: React.FC<Props> = (initial) => {
       const target = new THREE.Vector3(0, topY * 0.47, 0);
       const span = Math.max(topY * 1.3, c.w * 2.2);
       const dist = span / (2 * Math.tan((camera.fov * Math.PI) / 360));
+      fitDist = dist;
+      controls.minDistance = dist * 0.3;
+      controls.maxDistance = dist * 1.6;
       const dirV = camera.position.clone().sub(controls.target);
       if (dirV.lengthSq() < 1e-6) dirV.set(0, 0.25, 1);
       camera.position.copy(target).add(dirV.normalize().multiplyScalar(dist));
@@ -497,7 +505,12 @@ const Bead3D: React.FC<Props> = (initial) => {
         pointMat.uniforms.uGloss.value = oil ? 0.45 : 0.2;
       }
     };
-    api.current = { update };
+    const zoomBy = (f: number) => {
+      const off = camera.position.clone().sub(controls.target);
+      const d = f > 0 ? Math.min(controls.maxDistance, Math.max(controls.minDistance, off.length() / f)) : fitDist;
+      camera.position.copy(controls.target).add(off.normalize().multiplyScalar(d));
+    };
+    api.current = { update, zoom: zoomBy };
     update(props.current);
 
     const resize = () => {
@@ -534,6 +547,7 @@ const Bead3D: React.FC<Props> = (initial) => {
       ro.disconnect();
       io.disconnect();
       renderer.domElement.removeEventListener('pointerdown', down);
+      renderer.domElement.removeEventListener('wheel', wheelGate, { capture: true });
       window.removeEventListener('pointerup', up);
       controls.dispose();
       api.current = null;
@@ -555,6 +569,8 @@ const Bead3D: React.FC<Props> = (initial) => {
     const id = requestAnimationFrame(() => api.current?.update(props.current));
     return () => cancelAnimationFrame(id);
   }, [type, sizeMm, fill, color, clear, container, base]);
+
+  useEffect(() => { if (zoom) api.current?.zoom(zoom.f); }, [zoom]);
 
   return <div ref={host} className={className} />;
 };

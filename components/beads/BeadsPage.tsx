@@ -104,6 +104,8 @@ const BeadsPage: React.FC = () => {
   const beadCount = Math.round((beadG * 1000) / oneMg);
   const [no3d, setNo3d] = useState(false);
   const [turned, setTurned] = useState(false);
+  const [zoom, setZoom] = useState({ f: 1, id: 0 });
+  const zoomBy = (f: number) => setZoom((z) => ({ f, id: z.id + 1 }));
   const [hard, setHard] = useState<Level3>('b');
   const [baseColor, setBaseColor] = useState(() => cellColor(3, -4, 1));
   const [brightness, setBrightness] = useState(1);
@@ -429,8 +431,16 @@ const BeadsPage: React.FC = () => {
                 ) : (
                   <div className="relative" onPointerDown={() => setTurned(true)}>
                   <Suspense fallback={<div className="w-full aspect-square" />}>
-                      <Bead3D type={type} sizeMm={sizeMm} fill={fill / 100} color={color} clear={isClear} container={box} base={base} onFail={() => setNo3d(true)} className="w-full aspect-square" />
+                      <Bead3D type={type} sizeMm={sizeMm} fill={fill / 100} color={color} clear={isClear} container={box} base={base} zoom={zoom} onFail={() => setNo3d(true)} className="w-full aspect-square" />
                     </Suspense>
+                    <div className="absolute top-3 right-3 flex flex-col gap-1.5" onPointerDown={(e) => e.stopPropagation()}>
+                      {([['+', 1.3, t.builder.zoomIn], ['−', 1 / 1.3, t.builder.zoomOut]] as [string, number, string][]).map(([ch, f, label]) => (
+                        <button key={ch} type="button" aria-label={label} title={label} onClick={() => zoomBy(f)}
+                          className="w-10 h-10 rounded-full bg-white border border-[#C9C4B8] text-ink text-[20px] font-semibold leading-none shadow-sm hover:border-ink transition">{ch}</button>
+                      ))}
+                      <button type="button" onClick={() => zoomBy(0)}
+                        className="h-8 px-2 rounded-full bg-white border border-[#C9C4B8] text-ink text-[11px] font-semibold shadow-sm hover:border-ink transition whitespace-nowrap">{t.builder.zoomReset}</button>
+                    </div>
                     <div className={`pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-3 flex items-center gap-2.5 px-4 py-2 rounded-full bg-ink/85 text-white text-[13px] font-semibold whitespace-nowrap shadow-lg transition-opacity duration-500 ${turned ? 'opacity-0' : 'opacity-100'}`}>
                       <svg width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 1 1 6l5 5M1 6h12" /></svg>
                       {t.builder.dragBadge}
