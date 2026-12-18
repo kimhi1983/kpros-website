@@ -311,12 +311,6 @@ const BeadsPage: React.FC = () => {
                     </Chip>
                   ))}
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <strong className="text-[14px] mr-1">{t.builder.capLabel}</strong>
-                  <Chip active={box.cap} onClick={() => setBox((b) => ({ ...b, cap: true }))}>{t.builder.capOn}</Chip>
-                  <Chip active={!box.cap} onClick={() => setBox((b) => ({ ...b, cap: false }))}>{t.builder.capOff}</Chip>
-                  <span className="ml-2 font-inter text-[13px] font-bold px-3 py-1 rounded-full bg-forest-light text-forest">{t.builder.volume.replace('{n}', mlText)}</span>
-                </div>
               </Step>
 
               <Step n={6} title={t.builder.steps.base} hint={t.builder.baseHint}>
@@ -428,6 +422,13 @@ const BeadsPage: React.FC = () => {
                   <Suspense fallback={<div className="w-full aspect-square lg:aspect-auto lg:h-[68vh] lg:min-h-[460px]" />}>
                       <Bead3D type={type} sizeMm={sizeMm} fill={fill / 100} color={color} clear={isClear} container={box} base={base} zoom={zoom} onFail={() => setNo3d(true)} className="w-full aspect-square lg:aspect-auto lg:h-[68vh] lg:min-h-[460px] rounded-2xl overflow-hidden" />
                     </Suspense>
+                    <div className="absolute top-3 left-3 flex items-center gap-1 p-1 rounded-full bg-white border border-[#C9C4B8] shadow-sm" onPointerDown={(e) => e.stopPropagation()}>
+                      <span className="pl-2.5 pr-1 text-[12px] font-bold text-ink whitespace-nowrap">{t.builder.capLabel}</span>
+                      {([[true, t.builder.capOn], [false, t.builder.capOff]] as [boolean, string][]).map(([v, label]) => (
+                        <button key={label} type="button" aria-pressed={box.cap === v} onClick={() => setBox((b) => ({ ...b, cap: v }))}
+                          className={`h-8 px-3 rounded-full text-[12px] font-semibold whitespace-nowrap transition ${box.cap === v ? 'bg-ink text-white' : 'text-ink hover:bg-black/5'}`}>{label}</button>
+                      ))}
+                    </div>
                     <div className="absolute top-3 right-3 flex flex-col gap-1.5" onPointerDown={(e) => e.stopPropagation()}>
                       {([['+', 1.3, t.builder.zoomIn], ['−', 1 / 1.3, t.builder.zoomOut]] as [string, number, string][]).map(([ch, f, label]) => (
                         <button key={ch} type="button" aria-label={label} title={label} onClick={() => zoomBy(f)}
