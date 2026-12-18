@@ -1,8 +1,8 @@
 // 미리보기 용기의 형태·크기 계산. three.js 없이 쓸 수 있도록 순수 계산만 둔다. 단위는 mm.
 export type Shape = 'serum' | 'dropperSq' | 'heavyBlow' | 'pump' | 'airless' | 'toner' | 'mist' | 'oilBottle'
   | 'jar' | 'jarSq' | 'eyeJar' | 'capsuleJar' | 'ampoule' | 'vial' | 'mini' | 'rollOn' | 'lipTube' | 'bigPump' | 'flipCap'
-  | 'perfumeSq' | 'perfumeRd' | 'teardrop' | 'wine';
-export type ShapeGroup = 'cosmetic' | 'design' | 'bottle';
+  | 'perfumeSq' | 'perfumeRd' | 'teardrop';
+export type ShapeGroup = 'cosmetic' | 'design';
 export type Glass = 'clear' | 'amber' | 'green' | 'blue' | 'smoke' | 'rose';
 export type BaseKind = 'serum' | 'gel' | 'lotion' | 'cream';
 export type BaseColor = 'white' | 'ivory' | 'pink' | 'mint' | 'blue' | 'yellow';
@@ -36,8 +36,6 @@ export const SHAPES: Record<Shape, ShapeDef> = {
     caps: [{ yf: 0.88, hf: 0.12, rf: 0.34, ...GOLD, n: 2 }, { yf: 1, hf: 0.2, rf: 0.42, color: '#1d1f22', metal: 0.2, rough: 0.25 }] },
   perfumeRd: { pts: [[0, 0.5], [0.04, 0.74], [0.15, 0.93], [0.3, 1], [0.45, 0.96], [0.6, 0.8], [0.7, 0.55], [0.76, 0.32], [0.8, 0.26], [1, 0.26]], n: 2, w: 50, h: 66, level: 62, baseK: 0.08,
     caps: [{ yf: 0.9, hf: 0.1, rf: 0.31, ...GOLD }, { yf: 1, hf: 0.17, rf: 0.3, ...GOLD }] },
-  wine: { pts: [[0, 0.95], [0.015, 1], [0.56, 1], [0.63, 0.94], [0.71, 0.62], [0.77, 0.44], [0.83, 0.38], [1, 0.38]], n: 2, w: 32, h: 120, level: 68, baseK: 0.03,
-    caps: [{ yf: 0.86, hf: 0.145, rf: 0.43, color: '#4a1524', metal: 0.3, rough: 0.45 }] },
   jarSq: { pts: [[0, 0.96], [0.04, 1], [0.72, 1], [0.77, 0.9], [1, 0.9]], n: 5, w: 48, h: 40, level: 64, baseK: 0.08,
     caps: [{ yf: 0.76, hf: 0.27, rf: 1.03, ...WHITE }] },
   dropperSq: { pts: [[0, 0.97], [0.02, 1], [0.72, 1], [0.76, 0.94], [0.79, 0.4], [1, 0.4]], n: 5, w: 30, h: 80, level: 62, baseK: 0.06,
@@ -77,7 +75,6 @@ export const SHAPES: Record<Shape, ShapeDef> = {
 export const SHAPE_GROUPS: Record<ShapeGroup, Shape[]> = {
   cosmetic: ['serum', 'dropperSq', 'heavyBlow', 'pump', 'airless', 'toner', 'mist', 'oilBottle', 'jar', 'jarSq', 'eyeJar', 'capsuleJar', 'ampoule', 'vial', 'mini', 'rollOn', 'lipTube', 'bigPump', 'flipCap'],
   design: ['perfumeSq', 'perfumeRd', 'teardrop'],
-  bottle: ['wine'],
 };
 
 export const GLASS: Record<Glass, { color: string; opacity: number }> = {
