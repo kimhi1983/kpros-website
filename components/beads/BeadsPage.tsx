@@ -10,6 +10,8 @@ const SHAPE_KEYS = Object.values(SHAPE_GROUPS).flat() as Shape[];
 const GLASS_KEYS = Object.keys(GLASS) as Glass[];
 const BASE_KINDS = Object.keys(BASE_OPTS) as BaseOpt[];
 const BASE_COLORS = Object.keys(BASE_COLOR) as BaseColor[];
+// 실제 처방 사진과 비교해, 미리보기에서는 선택한 함량보다 약 2.5%p 적게 그린다(10% 이하는 같은 비율로 줄인다).
+const viewFill = (pct: number) => pct - Math.min(2.5, pct * 0.25);
 import HexColorPicker, { GRAYS, cellColor, classify, hexToRgb, shade } from './HexColorPicker';
 
 const field = 'h-[46px] px-3.5 rounded-[10px] border border-[#C9C4B8] bg-white text-[15px] outline-none focus:border-forest w-full';
@@ -419,7 +421,7 @@ const BeadsPage: React.FC = () => {
                 ) : (
                   <div className="relative" onPointerDown={() => setTurned(true)}>
                   <Suspense fallback={<div className="w-full aspect-square lg:aspect-auto lg:h-[68vh] lg:min-h-[460px]" />}>
-                      <Bead3D type={type} sizeMm={sizeMm} fill={fill / 100} color={color} clear={isClear} container={box} base={base} zoom={zoom} onFail={() => setNo3d(true)} className="w-full aspect-square lg:aspect-auto lg:h-[68vh] lg:min-h-[460px] rounded-2xl overflow-hidden" />
+                      <Bead3D type={type} sizeMm={sizeMm} fill={viewFill(fill) / 100} color={color} clear={isClear} container={box} base={base} zoom={zoom} onFail={() => setNo3d(true)} className="w-full aspect-square lg:aspect-auto lg:h-[68vh] lg:min-h-[460px] rounded-2xl overflow-hidden" />
                     </Suspense>
                     <div className="absolute top-3 left-3 flex items-center gap-1 p-1 rounded-full bg-white border border-[#C9C4B8] shadow-sm" onPointerDown={(e) => e.stopPropagation()}>
                       <span className="pl-2.5 pr-1 text-[12px] font-bold text-ink whitespace-nowrap">{t.builder.capLabel}</span>
