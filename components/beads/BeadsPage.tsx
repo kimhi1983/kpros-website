@@ -121,8 +121,6 @@ const BeadsPage: React.FC = () => {
   const setColor = (hex: string, keepBrightness = false) => { setBaseColor(hex); if (!keepBrightness) setBrightness(1); };
   const changeType = (v: BeadType) => setType(v);
   const [oil, setOil] = useState('');
-  const [uses, setUses] = useState<string[]>([]);
-  const [useName, setUseName] = useState('');
   const [qty, setQty] = useState('');
 
   const [form, setForm] = useState({ company: '', name: '', email: '', phone: '', date: '', message: '', website: '' });
@@ -144,16 +142,13 @@ const BeadsPage: React.FC = () => {
       ...(cands.length ? [[d.builder.cands, cands.join(', ')] as [string, string]] : []),
     ];
     if (type === 'oil') out.push([d.builder.steps.oil, oil.trim() || '—']);
-    const forms = [...uses.map((k) => { const [a, i] = k.split(':').map(Number); return d.builder.useAreas[a]?.items[i]; }).filter(Boolean), ...(useName.trim() ? [useName.trim()] : [])];
-    out.push([d.builder.useLabel, forms.length ? forms.join(', ') : '—']);
     out.push([d.builder.sample, d.builder.sampleFixed]);
     out.push([d.builder.qty, qty.trim() || '—']);
     return out;
   };
   const lvl: Level3 = sizeMm < 0.9 ? 'a' : sizeMm < 1.5 ? 'b' : 'c';
-  const shown = useMemo(() => rows(t), [t, type, sizeMm, fill, box, mlText, baseKind, baseColor2, hard, color, cands, oil, uses, useName, qty]);
+  const shown = useMemo(() => rows(t), [t, type, sizeMm, fill, box, mlText, baseKind, baseColor2, hard, color, cands, oil, qty]);
 
-  const toggleUse = (i: string) => setUses((u) => (u.includes(i) ? u.filter((x) => x !== i) : [...u, i]));
   const setF = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const onSubmit = async (e: React.FormEvent) => {
@@ -342,36 +337,7 @@ const BeadsPage: React.FC = () => {
                 </Step>
               )}
 
-              <Step n={type === 'oil' ? 9 : 8} title={t.builder.steps.use} hint={t.builder.useNote}>
-                <div className="grid sm:grid-cols-2 2xl:grid-cols-3 gap-3">
-                  {t.builder.useAreas.map((g, a) => {
-                    const n = g.items.filter((_, i) => uses.includes(`${a}:${i}`)).length;
-                    return (
-                      <div key={g.area} className={`flex flex-col gap-3 p-4 rounded-2xl border transition ${n ? 'border-forest bg-forest-light' : 'border-line bg-ivory'}`}>
-                        <div className="flex items-center justify-between">
-                          <strong className="text-[15px]">{g.area}</strong>
-                          {n > 0 && <span className="font-inter text-[12px] font-bold w-6 h-6 inline-flex items-center justify-center rounded-full bg-forest text-white">{n}</span>}
-                        </div>
-                        <div className="grid grid-cols-2 gap-1.5">
-                          {g.items.map((it, i) => {
-                            const k = `${a}:${i}`;
-                            const on = uses.includes(k);
-                            return (
-                              <button key={it} type="button" aria-pressed={on} onClick={() => toggleUse(k)}
-                                className={`flex items-center gap-2 min-h-10 px-2.5 py-1.5 rounded-[10px] border text-[13px] leading-[1.2] font-semibold text-left transition ${on ? 'bg-ink text-white border-ink' : 'bg-white text-ink border-[#C9C4B8] hover:border-ink'}`}>
-                                <span aria-hidden="true" className={`w-4 h-4 shrink-0 inline-flex items-center justify-center rounded-[4px] border ${on ? 'border-white bg-white text-ink' : 'border-[#9A958A]'}`}>
-                                  {on && <svg width="10" height="8" viewBox="0 0 10 8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 4l2.5 2.5L9 1" /></svg>}
-                                </span>
-                                {it}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-                <input className={field} placeholder={t.builder.usePlaceholder} value={useName} onChange={(e) => setUseName(e.target.value)} />
+              <Step n={type === 'oil' ? 9 : 8} title={t.builder.steps.use}>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div className="flex items-center justify-between gap-3 px-3.5 h-[46px] rounded-[10px] border border-line bg-ivory">
                     <span className="text-[14px] text-soft">{t.builder.sample}</span>
