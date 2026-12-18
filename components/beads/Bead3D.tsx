@@ -273,7 +273,7 @@ const Bead3D: React.FC<Props> = (initial) => {
       // 용기 전체가 화면에 들어오도록 거리를 맞추고, 보던 방향은 유지한다.
       const topY = c.h * (c.cap ? 1 + Math.max(0, ...def.caps.map((p) => p.yf + p.hf - 1)) : 1);
       const target = new THREE.Vector3(0, topY * 0.5, 0);
-      const span = Math.max(topY * 1.24, c.w * 1.8);
+      const span = Math.max(topY * 1.3, c.w * 1.8);
       const dist = span / (2 * Math.tan((camera.fov * Math.PI) / 360));
       const dirV = camera.position.clone().sub(controls.target);
       if (dirV.lengthSq() < 1e-6) dirV.set(0, 0.25, 1);

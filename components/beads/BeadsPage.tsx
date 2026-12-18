@@ -3,10 +3,10 @@ import { useLang } from '../../i18n';
 import { BEADS, type BeadType, type Level3 } from '../../beads.i18n';
 import BeadVisual from './BeadVisual';
 
-import { BASE_COLOR, GLASS, SHAPES, volumeMl, type BaseColor, type BaseKind, type ContainerCfg, type Glass, type Shape } from './container';
+import { BASE_COLOR, GLASS, SHAPES, SHAPE_GROUPS, volumeMl, type BaseColor, type BaseKind, type ContainerCfg, type Glass, type Shape, type ShapeGroup } from './container';
 
 const Bead3D = lazy(() => import('./Bead3D'));
-const SHAPE_KEYS = Object.keys(SHAPES) as Shape[];
+const GROUP_KEYS = Object.keys(SHAPE_GROUPS) as ShapeGroup[];
 const GLASS_KEYS = Object.keys(GLASS) as Glass[];
 const BASE_KINDS: BaseKind[] = ['serum', 'gel', 'lotion', 'cream'];
 const BASE_COLORS = Object.keys(BASE_COLOR) as BaseColor[];
@@ -248,8 +248,15 @@ const BeadsPage: React.FC = () => {
               </Step>
 
               <Step n={4} title={t.builder.steps.container} hint={t.builder.containerHint}>
-                <div className="flex flex-wrap gap-2">
-                  {SHAPE_KEYS.map((sh) => (<Chip key={sh} active={box.shape === sh} onClick={() => pickShape(sh)}>{t.builder.shapes[sh]}</Chip>))}
+                <div className="grid gap-3">
+                  {GROUP_KEYS.map((g) => (
+                    <div key={g} className="flex flex-col gap-2.5 p-4 rounded-2xl border border-line bg-ivory">
+                      <strong className="text-[14px]">{t.builder.shapeGroups[g]}</strong>
+                      <div className="flex flex-wrap gap-2">
+                        {SHAPE_GROUPS[g].map((sh) => (<Chip key={sh} active={box.shape === sh} onClick={() => pickShape(sh)}>{t.builder.shapes[sh]}</Chip>))}
+                      </div>
+                    </div>
+                  ))}
                 </div>
                 <div className="grid lg:grid-cols-3 gap-3">
                   <Range label={t.builder.cWidth} value={box.w} min={10} max={60} step={1} unit="mm" onChange={(v) => setBox((b) => ({ ...b, w: v }))} />
