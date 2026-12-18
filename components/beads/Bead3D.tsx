@@ -210,7 +210,7 @@ const Bead3D: React.FC<Props> = (initial) => {
     const pmrem = new THREE.PMREMGenerator(renderer);
     // 촬영 스튜디오처럼 회색 방에 길쭉한 조명판을 세워, 유리에 또렷한 세로 하이라이트가 비치게 한다.
     const es = new THREE.Scene();
-    es.add(new THREE.Mesh(new THREE.BoxGeometry(120, 70, 120), new THREE.MeshBasicMaterial({ color: dark ? 0x15161a : 0x55585e, side: THREE.BackSide })));
+    es.add(new THREE.Mesh(new THREE.BoxGeometry(120, 70, 120), new THREE.MeshBasicMaterial({ color: dark ? 0x15161a : 0xb4b9bd, side: THREE.BackSide })));
     const panel = (w: number, h: number, x: number, y: number, z: number, k: number) => {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k, k), side: THREE.DoubleSide }));
       m.position.set(x, y, z); m.lookAt(0, 0, 0); es.add(m);
@@ -223,7 +223,7 @@ const Bead3D: React.FC<Props> = (initial) => {
     const env = pmrem.fromScene(es, 0.015).texture;
     es.traverse((o) => { const m = o as THREE.Mesh; if (m.geometry) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } });
     scene.environment = env;
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f96, 0.35));
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xb9bcc0, 0.55));
     const rimLight = new THREE.DirectionalLight(0xffffff, 1.2);
     scene.add(rimLight);
     const key = new THREE.DirectionalLight(0xffffff, 1.3);
@@ -308,7 +308,7 @@ const Bead3D: React.FC<Props> = (initial) => {
     };
     // 유리 표면에 비치는 조명 반사만 따로 더해 그린다.
     // 맑은 유리: 유리 자체에는 색이 없고 표면 반사만 얹는다. 정면은 거의 보이지 않고 윤곽선과 조명 반사만 드러난다.
-    const refGlass = (strength = 0.55, edgeA = 0.6) => {
+    const refGlass = (strength = 0.55, edgeA = 0.3) => {
       const m = new THREE.MeshPhysicalMaterial({ color: 0x000000, metalness: 0, roughness: 0, ior: 1.5, specularIntensity: 1, envMapIntensity: strength, transparent: true, opacity: 1, side: THREE.DoubleSide, depthWrite: false, blending: dark ? THREE.AdditiveBlending : THREE.NormalBlending });
       // 어두운 배경에서는 반사광만 더해 그리고, 밝은 배경에서는 윤곽에 가는 선이 보이게 한다.
       if (!dark) m.onBeforeCompile = (sh) => {
@@ -330,9 +330,9 @@ const Bead3D: React.FC<Props> = (initial) => {
       if (!clearGlass) add(glassGroup, outer.clone(), glassMat(edge, gl.opacity * 0.7, 0.85, 3), 5);
       add(glassGroup, outer, refGlass(), 7);
       const yi = samples(c, baseT, c.h);
-      add(glassGroup, lathe(yi, yi.map((y) => rIn(c, y, wall)), def.n, true), refGlass(0.4, 0.3), 4);
+      add(glassGroup, lathe(yi, yi.map((y) => rIn(c, y, wall)), def.n, true), refGlass(0.4, 0.14), 4);
       const rt = profile(c.shape, 1) * c.w / 2;
-      add(glassGroup, lathe([c.h, c.h], [Math.max(0.3, rt - wall), rt], def.n), clearGlass ? refGlass(0.7) : glassMat(edge, 0.6, 0.6, 1.5), 6);
+      add(glassGroup, lathe([c.h, c.h], [Math.max(0.3, rt - wall), rt], def.n), clearGlass ? refGlass(0.7, 0.36) : glassMat(edge, 0.6, 0.6, 1.5), 6);
       if (c.cap) for (const part of def.caps) {
         const r = part.rf * c.w / 2, ya = part.yf * c.h, yb = ya + part.hf * c.h, bev = Math.min(r * 0.12, (yb - ya) * 0.2);
         add(glassGroup, lathe([ya, yb - bev, yb], [r, r, r - bev], part.n ?? def.n, true, true),
@@ -488,15 +488,15 @@ const Bead3D: React.FC<Props> = (initial) => {
         }
         if (keys.length < N) { keys = new Float32Array(N); order = new Uint32Array(N); }
         const solid = core > 0;
-        beadMat.roughness = oil ? 0.04 : 0.16;
+        beadMat.roughness = oil ? 0.04 : 0.1;
         beadMat.clearcoatRoughness = oil ? 0 : 0.12;
-        beadLook.uEdge.value = solid ? 1 : oil ? 0.12 : 0.4;
-        beadLook.uRim.value = solid ? 0.25 : oil ? 0.7 : 0.4;
-        beadLook.uGlow.value = solid ? 0.3 : oil ? 0.6 : 0.5;
+        beadLook.uEdge.value = solid ? 1 : oil ? 0.35 : 0.72;
+        beadLook.uRim.value = solid ? 0.2 : oil ? 0.36 : 0.04;
+        beadLook.uGlow.value = solid ? 0.3 : oil ? 0.5 : 0.36;
         beadMat.transparent = !solid;
         beadMat.depthWrite = solid;
-        beadMat.opacity = solid ? 1 : p.clear ? 0.3 : oil ? 0.5 : 0.8;
-        key.shadow.normalBias = rad * 0.35;
+        beadMat.opacity = solid ? 1 : p.clear ? 0.3 : oil ? 0.72 : 0.94;
+        key.shadow.normalBias = rad * 0.7;
         beadMat.needsUpdate = true;
         dirty = true;
         write();
