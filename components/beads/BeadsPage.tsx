@@ -206,13 +206,22 @@ const BeadsPage: React.FC = () => {
             </div>
           </div>
           <div className="lg:col-span-6">
-            <img src="/beads/hero-scene.webp" alt="" width={1600} height={1200} className="w-full h-auto rounded-3xl" />
+            <img src="/beads/grok-hero.webp" alt="" width={1280} height={720} className="w-full h-auto lg:scale-[1.18] lg:origin-center"
+              style={{ WebkitMaskImage: 'radial-gradient(ellipse 56% 58% at 50% 52%, #000 52%, transparent 100%)', maskImage: 'radial-gradient(ellipse 56% 58% at 50% 52%, #000 52%, transparent 100%)' }} />
           </div>
         </div>
       </section>
 
+      <section className="bg-white pt-8 md:pt-12">
+        <div className="container-page grid grid-cols-2 md:grid-cols-[2fr_1fr_1fr] gap-3 md:gap-5">
+          <img src="/beads/grok-trio.webp" alt="" loading="lazy" className="col-span-2 md:col-span-1 w-full h-[200px] md:h-[320px] 2xl:h-[380px] object-cover rounded-3xl" />
+          <img src="/beads/grok-macro.webp" alt="" loading="lazy" className="w-full h-[170px] md:h-[320px] 2xl:h-[380px] object-cover rounded-3xl" />
+          <img src="/beads/grok-jar.webp" alt="" loading="lazy" className="w-full h-[170px] md:h-[320px] 2xl:h-[380px] object-cover rounded-3xl" />
+        </div>
+      </section>
+
       {/* Builder */}
-      <section id="builder" className="bg-white border-y border-line py-16 md:py-24 scroll-mt-20">
+      <section id="builder" className="bg-white border-b border-line py-14 md:py-20 scroll-mt-20">
         <div className="container-page flex flex-col gap-8 md:gap-10">
           <div className="flex flex-col gap-3">
             <span className="eyebrow">{t.builder.eyebrow}</span>
