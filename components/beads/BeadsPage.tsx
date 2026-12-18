@@ -245,56 +245,7 @@ const BeadsPage: React.FC = () => {
                 </div>
               </Step>
 
-              <Step n={3} title={t.builder.steps.content} hint={t.builder.contentHint}>
-                <Range label={t.builder.steps.content} value={fill} min={1} max={60} step={1} unit="%" onChange={setFill} />
-              </Step>
-
-              <Step n={4} title={t.builder.steps.container} hint={t.builder.containerHint}>
-                <div className="flex flex-wrap gap-2">
-                  {SHAPE_KEYS.map((sh) => (<Chip key={sh} active={box.shape === sh} onClick={() => pickShape(sh)}>{t.builder.shapes[sh]}</Chip>))}
-                </div>
-                <div className="grid lg:grid-cols-3 gap-3">
-                  <Range label={t.builder.cWidth} value={box.w} min={10} max={60} step={1} unit="mm" onChange={(v) => setBox((b) => ({ ...b, w: v }))} />
-                  <Range label={t.builder.cHeight} value={box.h} min={15} max={140} step={1} unit="mm" onChange={(v) => setBox((b) => ({ ...b, h: v }))} />
-                  <Range label={t.builder.cLevel} value={box.level} min={20} max={95} step={1} unit="%" onChange={(v) => setBox((b) => ({ ...b, level: v }))} />
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <strong className="text-[14px] mr-1">{t.builder.glassColor}</strong>
-                  {GLASS_KEYS.map((g) => (
-                    <Chip key={g} active={box.glass === g} onClick={() => setBox((b) => ({ ...b, glass: g }))}>
-                      <span className="inline-flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-full border border-black/20" style={{ background: g === 'clear' ? '#F4F8F6' : GLASS[g].color }} />{t.builder.glassOpts[g]}</span>
-                    </Chip>
-                  ))}
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <strong className="text-[14px] mr-1">{t.builder.capLabel}</strong>
-                  <Chip active={box.cap} onClick={() => setBox((b) => ({ ...b, cap: true }))}>{t.builder.capOn}</Chip>
-                  <Chip active={!box.cap} onClick={() => setBox((b) => ({ ...b, cap: false }))}>{t.builder.capOff}</Chip>
-                  <span className="ml-2 font-inter text-[13px] font-bold px-3 py-1 rounded-full bg-forest-light text-forest">{t.builder.volume.replace('{n}', mlText)}</span>
-                </div>
-              </Step>
-
-              <Step n={5} title={t.builder.steps.base} hint={t.builder.baseHint}>
-                <div className="flex flex-wrap gap-2">
-                  {BASE_KINDS.map((k) => (<Chip key={k} active={baseKind === k} onClick={() => setBaseKind(k)}>{t.builder.baseOpts[k]}</Chip>))}
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <strong className="text-[14px] mr-1">{t.builder.baseColor}</strong>
-                  {BASE_COLORS.map((c) => (
-                    <Chip key={c} active={baseColor2 === c} onClick={() => setBaseColor2(c)}>
-                      <span className="inline-flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-full border border-black/20" style={{ background: BASE_COLOR[c] }} />{t.builder.baseColors[c]}</span>
-                    </Chip>
-                  ))}
-                </div>
-              </Step>
-
-              <Step n={6} title={t.builder.steps.hardness} hint={t.builder.hardHint}>
-                <div className="flex flex-wrap gap-2">
-                  {LEVELS.map((l) => (<Chip key={l} active={hard === l} onClick={() => setHard(l)}>{t.builder.hardOpts[l]}</Chip>))}
-                </div>
-              </Step>
-
-              <Step n={7} title={t.builder.steps.color}>
+              <Step n={3} title={t.builder.steps.color}>
                 <div className="flex flex-col gap-2 mt-1">
                   <span className="text-[13px] font-semibold">{t.builder.previewColor}</span>
                   <HexColorPicker value={baseColor} onChange={(h) => setColor(h, true)} brightness={brightness} onBrightness={setBrightness} labels={{ color: t.builder.colorGroup, gray: t.builder.grayGroup, brightness: t.builder.brightness, darker: t.builder.darker, lighter: t.builder.lighter }}>
@@ -336,6 +287,55 @@ const BeadsPage: React.FC = () => {
                   </div>
                   </HexColorPicker>
                   <span className="text-[12px] text-soft">{t.builder.previewColorNote}</span>
+                </div>
+              </Step>
+
+              <Step n={4} title={t.builder.steps.content} hint={t.builder.contentHint}>
+                <Range label={t.builder.steps.content} value={fill} min={1} max={60} step={1} unit="%" onChange={setFill} />
+              </Step>
+
+              <Step n={5} title={t.builder.steps.container} hint={t.builder.containerHint}>
+                <div className="flex flex-wrap gap-2">
+                  {SHAPE_KEYS.map((sh) => (<Chip key={sh} active={box.shape === sh} onClick={() => pickShape(sh)}>{t.builder.shapes[sh]}</Chip>))}
+                </div>
+                <div className="grid lg:grid-cols-3 gap-3">
+                  <Range label={t.builder.cWidth} value={box.w} min={10} max={60} step={1} unit="mm" onChange={(v) => setBox((b) => ({ ...b, w: v }))} />
+                  <Range label={t.builder.cHeight} value={box.h} min={15} max={140} step={1} unit="mm" onChange={(v) => setBox((b) => ({ ...b, h: v }))} />
+                  <Range label={t.builder.cLevel} value={box.level} min={20} max={95} step={1} unit="%" onChange={(v) => setBox((b) => ({ ...b, level: v }))} />
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <strong className="text-[14px] mr-1">{t.builder.glassColor}</strong>
+                  {GLASS_KEYS.map((g) => (
+                    <Chip key={g} active={box.glass === g} onClick={() => setBox((b) => ({ ...b, glass: g }))}>
+                      <span className="inline-flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-full border border-black/20" style={{ background: g === 'clear' ? '#F4F8F6' : GLASS[g].color }} />{t.builder.glassOpts[g]}</span>
+                    </Chip>
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <strong className="text-[14px] mr-1">{t.builder.capLabel}</strong>
+                  <Chip active={box.cap} onClick={() => setBox((b) => ({ ...b, cap: true }))}>{t.builder.capOn}</Chip>
+                  <Chip active={!box.cap} onClick={() => setBox((b) => ({ ...b, cap: false }))}>{t.builder.capOff}</Chip>
+                  <span className="ml-2 font-inter text-[13px] font-bold px-3 py-1 rounded-full bg-forest-light text-forest">{t.builder.volume.replace('{n}', mlText)}</span>
+                </div>
+              </Step>
+
+              <Step n={6} title={t.builder.steps.base} hint={t.builder.baseHint}>
+                <div className="flex flex-wrap gap-2">
+                  {BASE_KINDS.map((k) => (<Chip key={k} active={baseKind === k} onClick={() => setBaseKind(k)}>{t.builder.baseOpts[k]}</Chip>))}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <strong className="text-[14px] mr-1">{t.builder.baseColor}</strong>
+                  {BASE_COLORS.map((c) => (
+                    <Chip key={c} active={baseColor2 === c} onClick={() => setBaseColor2(c)}>
+                      <span className="inline-flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-full border border-black/20" style={{ background: BASE_COLOR[c] }} />{t.builder.baseColors[c]}</span>
+                    </Chip>
+                  ))}
+                </div>
+              </Step>
+
+              <Step n={7} title={t.builder.steps.hardness} hint={t.builder.hardHint}>
+                <div className="flex flex-wrap gap-2">
+                  {LEVELS.map((l) => (<Chip key={l} active={hard === l} onClick={() => setHard(l)}>{t.builder.hardOpts[l]}</Chip>))}
                 </div>
               </Step>
 
