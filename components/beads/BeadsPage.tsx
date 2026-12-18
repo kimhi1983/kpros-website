@@ -103,6 +103,7 @@ const BeadsPage: React.FC = () => {
   const beadG = (ml * fill) / 100;
   const beadCount = Math.round((beadG * 1000) / oneMg);
   const [no3d, setNo3d] = useState(false);
+  const [turned, setTurned] = useState(false);
   const [hard, setHard] = useState<Level3>('b');
   const [baseColor, setBaseColor] = useState(() => cellColor(3, -4, 1));
   const [brightness, setBrightness] = useState(1);
@@ -426,9 +427,16 @@ const BeadsPage: React.FC = () => {
                 {no3d ? (
                   <BeadVisual type={type} size={lvl} color={color} className="w-full h-auto max-w-[300px] mx-auto" />
                 ) : (
+                  <div className="relative" onPointerDown={() => setTurned(true)}>
                   <Suspense fallback={<div className="w-full aspect-square" />}>
-                    <Bead3D type={type} sizeMm={sizeMm} fill={fill / 100} color={color} clear={isClear} container={box} base={base} onFail={() => setNo3d(true)} className="w-full aspect-square" />
-                  </Suspense>
+                      <Bead3D type={type} sizeMm={sizeMm} fill={fill / 100} color={color} clear={isClear} container={box} base={base} onFail={() => setNo3d(true)} className="w-full aspect-square" />
+                    </Suspense>
+                    <div className={`pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-3 flex items-center gap-2.5 px-4 py-2 rounded-full bg-ink/85 text-white text-[13px] font-semibold whitespace-nowrap shadow-lg transition-opacity duration-500 ${turned ? 'opacity-0' : 'opacity-100'}`}>
+                      <svg width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 1 1 6l5 5M1 6h12" /></svg>
+                      {t.builder.dragBadge}
+                      <svg width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 1l5 5-5 5M13 6H1" /></svg>
+                    </div>
+                  </div>
                 )}
               </div>
               <div className="flex flex-wrap justify-center gap-2 -mt-2 font-inter text-[13px] font-bold">
