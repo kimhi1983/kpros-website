@@ -118,7 +118,6 @@ const BeadsPage: React.FC = () => {
   const setColor = (hex: string, keepBrightness = false) => { setBaseColor(hex); if (!keepBrightness) setBrightness(1); };
   const changeType = (v: BeadType) => setType(v);
   const [oil, setOil] = useState('');
-  const [qty, setQty] = useState('');
 
   const [form, setForm] = useState({ company: '', name: '', email: '', phone: '', date: '', message: '', website: '' });
   const [method, setMethod] = useState(0);
@@ -140,11 +139,10 @@ const BeadsPage: React.FC = () => {
     ];
     if (type === 'oil') out.push([d.builder.steps.oil, oil.trim() || '—']);
     out.push([d.builder.sample, d.builder.sampleFixed]);
-    out.push([d.builder.qty, qty.trim() || '—']);
     return out;
   };
   const lvl: Level3 = sizeMm < 0.9 ? 'a' : sizeMm < 1.5 ? 'b' : 'c';
-  const shown = useMemo(() => rows(t), [t, type, sizeMm, fill, box, mlText, baseKind, baseColor2, hard, color, cands, oil, qty]);
+  const shown = useMemo(() => rows(t), [t, type, sizeMm, fill, box, mlText, baseKind, baseColor2, hard, color, cands, oil]);
 
   const setF = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
@@ -335,12 +333,11 @@ const BeadsPage: React.FC = () => {
               )}
 
               <Step n={type === 'oil' ? 9 : 8} title={t.builder.steps.use}>
-                <div className="grid sm:grid-cols-2 gap-3">
+                <div className="grid gap-3">
                   <div className="flex items-center justify-between gap-3 px-3.5 h-[46px] rounded-[10px] border border-line bg-ivory">
                     <span className="text-[14px] text-soft">{t.builder.sample}</span>
                     <strong className="text-[15px]">{t.builder.sampleFixed}</strong>
                   </div>
-                  <input className={field} placeholder={t.builder.qtyPlaceholder} aria-label={t.builder.qty} value={qty} onChange={(e) => setQty(e.target.value)} />
                 </div>
               </Step>
             </div>
