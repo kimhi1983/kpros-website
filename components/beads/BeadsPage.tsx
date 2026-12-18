@@ -207,11 +207,11 @@ const BeadsPage: React.FC = () => {
           </div>
           <div className="lg:col-span-6 grid grid-cols-2 gap-4 md:gap-6">
             <figure className="flex flex-col items-center gap-3">
-              <BeadVisual type="agar" size="b" color="#E58CA0" dark className="w-full h-auto" seed={11} />
+              <img src="/beads/hero-agar.webp" alt={t.types.agar.name} className="w-full h-auto" />
               <figcaption className="font-inter text-[12px] font-bold tracking-[0.14em] text-forest-mint">{t.types.agar.tag}</figcaption>
             </figure>
-            <figure className="flex flex-col items-center gap-3 mt-10 md:mt-16">
-              <BeadVisual type="oil" size="c" color="#E7A63A" dark className="w-full h-auto" seed={23} />
+            <figure className="flex flex-col items-center gap-3">
+              <img src="/beads/hero-oil.webp" alt={t.types.oil.name} className="w-full h-auto" />
               <figcaption className="font-inter text-[12px] font-bold tracking-[0.14em] text-forest-mint">{t.types.oil.tag}</figcaption>
             </figure>
           </div>
