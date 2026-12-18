@@ -331,15 +331,6 @@ const BeadsPage: React.FC = () => {
                   <input className={field} placeholder={t.builder.oilPlaceholder} value={oil} onChange={(e) => setOil(e.target.value)} />
                 </Step>
               )}
-
-              <Step n={type === 'oil' ? 9 : 8} title={t.builder.steps.use}>
-                <div className="grid gap-3">
-                  <div className="flex items-center justify-between gap-3 px-3.5 h-[46px] rounded-[10px] border border-line bg-ivory">
-                    <span className="text-[14px] text-soft">{t.builder.sample}</span>
-                    <strong className="text-[15px]">{t.builder.sampleFixed}</strong>
-                  </div>
-                </div>
-              </Step>
             </div>
 
             {/* Preview + summary */}
