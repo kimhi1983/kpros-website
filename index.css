@@ -90,3 +90,8 @@ html[lang="zh-CN"] body {
 .beads-wide .container-page {
   max-width: 1720px;
 }
+
+/* 비드 페이지: 단어 중간에서 줄이 바뀌지 않게 하고, 마지막 줄에 한두 단어만 남지 않도록 줄을 고르게 나눈다. */
+.beads-wide { word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty; }
+.beads-wide p, .beads-wide li, .beads-wide dd, .beads-wide label { text-wrap: pretty; }
+.beads-wide h1, .beads-wide h2, .beads-wide h3 { text-wrap: balance; }

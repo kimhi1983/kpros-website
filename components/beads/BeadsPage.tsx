@@ -29,7 +29,7 @@ const Chip: React.FC<{ active: boolean; onClick: () => void; children: React.Rea
 const Step: React.FC<{ n: number; title: string; hint?: string; children: React.ReactNode }> = ({ n, title, hint, children }) => (
   <div className="flex flex-col gap-3 py-6 border-b border-line last:border-0">
     <div className="flex items-baseline gap-3">
-      <span className="font-inter text-[13px] font-bold text-forest">0{n}</span>
+      <span className="font-inter text-[13px] font-bold text-forest">{String(n).padStart(2, '0')}</span>
       <h3 className="text-[18px] font-bold">{title}</h3>
     </div>
     {hint && <p className="text-[13px] leading-[1.55] text-soft">{hint}</p>}
@@ -208,7 +208,7 @@ const BeadsPage: React.FC = () => {
             </div>
           </div>
         </div>
-        <img src="/beads/grok-trio.webp" alt="" className="lg:hidden w-full h-auto" />
+        <img src="/beads/grok-trio.webp" alt="" className="lg:hidden w-full aspect-[4/3] object-cover" style={{ objectPosition: '88% 50%' }} />
       </section>
 
       {/* Builder */}
@@ -469,7 +469,7 @@ const BeadsPage: React.FC = () => {
                   {shown.map(([k, v]) => (
                     <div key={k} className="flex gap-4 py-2.5 border-b border-line text-[14px]">
                       <dt className="w-[42%] shrink-0 text-soft">{k}</dt>
-                      <dd className="font-semibold break-words min-w-0">{v}</dd>
+                      <dd className="font-semibold break-words min-w-0">{v.replace(/ · /g, '\u00a0· ').replace(/약 /g, '약\u00a0')}</dd>
                     </div>
                   ))}
                 </dl>
@@ -516,7 +516,7 @@ const BeadsPage: React.FC = () => {
                 {shown.map(([k, v]) => (
                   <div key={k} className="flex gap-4 py-2 border-b border-line last:border-0 text-[14px]">
                     <dt className="w-[42%] shrink-0 text-soft">{k}</dt>
-                    <dd className="font-semibold break-words min-w-0">{v}</dd>
+                    <dd className="font-semibold break-words min-w-0">{v.replace(/ · /g, '\u00a0· ').replace(/약 /g, '약\u00a0')}</dd>
                   </div>
                 ))}
               </dl>

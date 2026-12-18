@@ -7,7 +7,7 @@ const Footer: React.FC = () => {
   const company = lang === 'ko' ? SITE.companyKo : lang === 'zh' ? SITE.companyZh : SITE.companyEn;
   const address = lang === 'en' ? SITE.addressEn : lang === 'zh' ? SITE.addressZh : SITE.address;
   const ceo = lang === 'ko' ? `대표 ${SITE.ceo}` : lang === 'zh' ? `代表 ${SITE.ceo}` : `CEO ${SITE.ceoEn}`;
-  const biz = lang === 'ko' ? `사업자등록번호 ${SITE.bizNo}` : lang === 'zh' ? `营业执照号 ${SITE.bizNo}` : `Business Reg. No. ${SITE.bizNo}`;
+  const biz = lang === 'ko' ? `사업자등록번호 ${SITE.bizNo.replace(/-/g, "\u2011")}` : lang === 'zh' ? `营业执照号 ${SITE.bizNo.replace(/-/g, "\u2011")}` : `Business Reg. No. ${SITE.bizNo.replace(/-/g, "\u2011")}`;
   const meta = [company, ceo, biz].join(' · ');
   const contact = [SITE.phone && `Tel ${SITE.phone}`, SITE.fax && `Fax ${SITE.fax}`, SITE.email].filter(Boolean).join(' · ');
   return (
