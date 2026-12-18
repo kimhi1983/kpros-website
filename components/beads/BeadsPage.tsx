@@ -220,8 +220,8 @@ const BeadsPage: React.FC = () => {
             <p className="text-[15px] md:text-[17px] leading-[1.65] text-muted">{t.builder.body}</p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            <div className="lg:col-span-7 flex flex-col">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            <div className="lg:col-span-6 flex flex-col">
               <Step n={1} title={t.builder.steps.type}>
                 <div className="grid grid-cols-2 gap-3">
                   {(['agar', 'oil'] as BeadType[]).map((k) => (
@@ -414,17 +414,17 @@ const BeadsPage: React.FC = () => {
             </div>
 
             {/* Preview + summary */}
-            <aside className="lg:col-span-5 lg:sticky lg:top-28 flex flex-col gap-5 p-6 md:p-8 rounded-3xl bg-ivory border border-line">
+            <aside className="lg:col-span-6 lg:sticky lg:top-24 flex flex-col gap-5 p-5 md:p-6 rounded-3xl bg-ivory border border-line">
               <div className="flex items-center justify-between">
                 <span className="eyebrow">{t.builder.preview}</span>
               </div>
-              <div id="bead-preview" className="w-full max-w-[420px] 2xl:max-w-[520px] self-center">
+              <div id="bead-preview" className="w-full self-center">
                 {no3d ? (
                   <BeadVisual type={type} size={lvl} color={color} className="w-full h-auto max-w-[300px] mx-auto" />
                 ) : (
                   <div className="relative" onPointerDown={() => setTurned(true)}>
-                  <Suspense fallback={<div className="w-full aspect-square" />}>
-                      <Bead3D type={type} sizeMm={sizeMm} fill={fill / 100} color={color} clear={isClear} container={box} base={base} zoom={zoom} onFail={() => setNo3d(true)} className="w-full aspect-square" />
+                  <Suspense fallback={<div className="w-full aspect-square lg:aspect-auto lg:h-[68vh] lg:min-h-[460px]" />}>
+                      <Bead3D type={type} sizeMm={sizeMm} fill={fill / 100} color={color} clear={isClear} container={box} base={base} zoom={zoom} onFail={() => setNo3d(true)} className="w-full aspect-square lg:aspect-auto lg:h-[68vh] lg:min-h-[460px] rounded-2xl overflow-hidden" />
                     </Suspense>
                     <div className="absolute top-3 right-3 flex flex-col gap-1.5" onPointerDown={(e) => e.stopPropagation()}>
                       {([['+', 1.3, t.builder.zoomIn], ['−', 1 / 1.3, t.builder.zoomOut]] as [string, number, string][]).map(([ch, f, label]) => (
