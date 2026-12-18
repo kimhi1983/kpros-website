@@ -98,6 +98,10 @@ const BeadsPage: React.FC = () => {
   const pickShape = (sh: Shape) => setBox((b) => ({ ...b, shape: sh, w: SHAPES[sh].w, h: SHAPES[sh].h, level: SHAPES[sh].level }));
   const ml = useMemo(() => volumeMl(box), [box]);
   const mlText = ml >= 100 ? ml.toFixed(0) : ml.toFixed(1);
+  // 비중 1.0 기준: 1mL = 1g, 1mm³ = 1mg 이므로 중량 %와 부피 %가 같다.
+  const oneMg = (4 / 3) * Math.PI * (sizeMm / 2) ** 3;
+  const beadG = (ml * fill) / 100;
+  const beadCount = Math.round((beadG * 1000) / oneMg);
   const [no3d, setNo3d] = useState(false);
   const [hard, setHard] = useState<Level3>('b');
   const [baseColor, setBaseColor] = useState(() => cellColor(3, -4, 1));
@@ -433,6 +437,21 @@ const BeadsPage: React.FC = () => {
                 <span className="px-3 py-1 rounded-full bg-white border border-line text-ink">{t.builder.shapes[box.shape]} {box.w}×{box.h}mm</span>
               </div>
               <p className="text-[12px] leading-[1.6] text-soft text-center">{!no3d && <>{t.builder.dragHint}<br /></>}{t.builder.previewNote}</p>
+              <div className="flex flex-col p-4 rounded-2xl bg-white border border-line">
+                <strong className="text-[14px] mb-1">{t.builder.calc.title}</strong>
+                {([
+                  [t.builder.calc.total, `${ml.toFixed(2)} g`],
+                  [t.builder.calc.beads, `${beadG.toFixed(2)} g`],
+                  [t.builder.calc.base, `${(ml - beadG).toFixed(2)} g`],
+                  [t.builder.calc.one, `${oneMg.toFixed(3)} mg`],
+                  [t.builder.calc.count, `${beadCount.toLocaleString()}${t.builder.calc.unit}`],
+                ] as [string, string][]).map(([k, v]) => (
+                  <div key={k} className="flex justify-between gap-3 py-2 border-b border-line last:border-b-0 text-[13px]">
+                    <span className="text-soft">{k}</span><strong className="font-inter tabular-nums">{v}</strong>
+                  </div>
+                ))}
+                <p className="text-[12px] leading-[1.6] text-soft mt-2">{t.builder.calc.note}</p>
+              </div>
               <div className="flex flex-col">
                 <strong className="text-[15px] pb-2 border-b border-ink">{t.builder.summary}</strong>
                 <dl className="flex flex-col">
