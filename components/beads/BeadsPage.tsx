@@ -43,7 +43,7 @@ function canvasToPng(src: HTMLCanvasElement): string {
     const c = document.createElement('canvas');
     c.width = px; c.height = Math.round(px * src.height / src.width);
     const g = c.getContext('2d')!;
-    g.fillStyle = '#F6F4EE';
+    g.fillStyle = '#F7F5F0';
     g.fillRect(0, 0, c.width, c.height);
     g.drawImage(src, 0, 0, c.width, c.height);
     const url = c.toDataURL('image/png');

@@ -197,6 +197,8 @@ const Bead3D: React.FC<Props> = (initial) => {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NoToneMapping;
+    // 반사광을 더해 그리려면 배경이 불투명해야 하므로, 미리보기 카드와 같은 색으로 채운다.
+    renderer.setClearColor(0xf7f5f0, 1);
     el.appendChild(renderer.domElement);
     renderer.domElement.style.cssText = 'width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y';
 
@@ -204,9 +206,14 @@ const Bead3D: React.FC<Props> = (initial) => {
     const pmrem = new THREE.PMREMGenerator(renderer);
     const env = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
     scene.environment = env;
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d4c8, 0.35));
-    const key = new THREE.DirectionalLight(0xffffff, 1.15);
-    key.position.set(26, 44, 30);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xcfc9bb, 0.3));
+    const key = new THREE.DirectionalLight(0xffffff, 1.2);
+    key.castShadow = true;
+    key.shadow.mapSize.set(SMALL ? 1024 : 2048, SMALL ? 1024 : 2048);
+    key.shadow.radius = 3;
+    scene.add(key.target);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     scene.add(key);
 
     const camera = new THREE.PerspectiveCamera(28, 1, 1, 2000);
@@ -252,24 +259,61 @@ const Bead3D: React.FC<Props> = (initial) => {
       m.renderOrder = order;
       grp.add(m);
     };
-    const glassMat = (color2: string, opacity: number) => new THREE.MeshPhysicalMaterial({ color: color2, transparent: true, opacity, roughness: 0.03, metalness: 0, envMapIntensity: 1.3, side: THREE.DoubleSide, depthWrite: false });
+    // 유리: 정면은 맑고 가장자리로 갈수록 진해지게 해서(프레넬) 두께감과 윤곽이 보이게 한다.
+    const glassMat = (color2: string, aMin: number, aMax: number, power = 2.4) => {
+      const m = new THREE.MeshPhysicalMaterial({ color: color2, transparent: true, opacity: 1, roughness: 0.02, metalness: 0, envMapIntensity: 1.2, side: THREE.DoubleSide, depthWrite: false });
+      m.onBeforeCompile = (sh) => {
+        sh.uniforms.uEdge = { value: new THREE.Vector3(aMin, aMax, power) };
+        sh.fragmentShader = 'uniform vec3 uEdge;\n' + sh.fragmentShader.replace('#include <opaque_fragment>',
+          'float fr = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), uEdge.z);\n diffuseColor.a = mix(uEdge.x, uEdge.y, fr);\n #include <opaque_fragment>');
+      };
+      m.customProgramCacheKey = () => 'edge-glass';
+      return m;
+    };
+    // 유리 표면에 비치는 조명 반사만 따로 더해 그린다.
+    const shineMat = (strength: number) => new THREE.ShaderMaterial({
+      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.FrontSide,
+      uniforms: { uStrength: { value: strength } },
+      vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalMatrix * normal; vV = -mv.xyz; gl_Position = projectionMatrix * mv; }',
+      fragmentShader: `varying vec3 vN; varying vec3 vV; uniform float uStrength;
+        void main(){
+          vec3 n = normalize(vN), v = normalize(vV);
+          vec3 r = reflect(-v, n);
+          float a = smoothstep(0.86, 0.97, dot(r, normalize(vec3(-0.62, 0.42, 0.66))));
+          float b = smoothstep(0.93, 0.985, dot(r, normalize(vec3(0.7, 0.25, 0.67))));
+          float rim = pow(1.0 - abs(dot(n, v)), 5.0);
+          gl_FragColor = vec4(vec3((a * 0.5 + b * 0.3 + rim * 0.18) * uStrength), 1.0);
+        }`,
+    });
 
     const buildGlass = (c: ContainerCfg) => {
       clearGroup(glassGroup);
       const def = SHAPES[c.shape], gl = GLASS[c.glass];
       const { wall, baseT } = dims(c);
       const yo = samples(c, 0, c.h);
-      add(glassGroup, lathe(yo, yo.map((y) => profile(c.shape, y / c.h) * c.w / 2), def.n, true), glassMat(gl.color, gl.opacity), 5);
+      const clearGlass = c.glass === 'clear';
+      const edge = clearGlass ? '#a9b9b2' : gl.color;
+      const outer = lathe(yo, yo.map((y) => profile(c.shape, y / c.h) * c.w / 2), def.n, true);
+      add(glassGroup, outer, glassMat(edge, clearGlass ? 0.02 : gl.opacity * 0.7, clearGlass ? 0.55 : 0.85, 3), 5);
+      add(glassGroup, outer.clone(), shineMat(clearGlass ? 0.85 : 0.7), 7);
       const yi = samples(c, baseT, c.h);
-      add(glassGroup, lathe(yi, yi.map((y) => rIn(c, y, wall)), def.n, true), glassMat(gl.color, gl.opacity * 0.35), 4);
+      add(glassGroup, lathe(yi, yi.map((y) => rIn(c, y, wall)), def.n, true), glassMat(edge, clearGlass ? 0.01 : gl.opacity * 0.25, clearGlass ? 0.22 : 0.45, 4), 4);
       const rt = profile(c.shape, 1) * c.w / 2;
-      add(glassGroup, lathe([c.h, c.h], [Math.max(0.3, rt - wall), rt], def.n), glassMat(gl.color, Math.min(0.85, gl.opacity + 0.4)), 6);
+      add(glassGroup, lathe([c.h, c.h], [Math.max(0.3, rt - wall), rt], def.n), glassMat(edge, clearGlass ? 0.25 : 0.6, 0.6, 1.5), 6);
       if (c.cap) for (const part of def.caps) {
         const r = part.rf * c.w / 2, ya = part.yf * c.h, yb = ya + part.hf * c.h, bev = Math.min(r * 0.12, (yb - ya) * 0.2);
         add(glassGroup, lathe([ya, yb - bev, yb], [r, r, r - bev], part.n ?? def.n, true, true),
           new THREE.MeshStandardMaterial({ color: part.color, metalness: part.metal, roughness: part.rough, envMapIntensity: 1 }), 0);
       }
       shadow.scale.setScalar(c.w * 1.75);
+      // 조명과 그림자 범위를 용기 크기에 맞춘다.
+      const ext = Math.max(c.w, c.h) * 0.75;
+      key.target.position.set(0, c.h * 0.45, 0);
+      key.position.set(ext * 0.9, c.h * 0.45 + ext * 1.5, ext * 1.05);
+      const cam = key.shadow.camera;
+      cam.left = cam.bottom = -ext; cam.right = cam.top = ext; cam.near = 0.1; cam.far = ext * 5;
+      cam.updateProjectionMatrix();
+      key.shadow.bias = -0.0006;
       // 용기 전체가 화면에 들어오도록 거리를 맞추고, 보던 방향은 유지한다.
       const topY = c.h * (c.cap ? 1 + Math.max(0, ...def.caps.map((p) => p.yf + p.hf - 1)) : 1);
       const target = new THREE.Vector3(0, topY * 0.5, 0);
@@ -291,11 +335,18 @@ const Bead3D: React.FC<Props> = (initial) => {
       const tint = b.kind === 'serum' && b.color === 'white' ? '#f2f6f1' : BASE_COLOR[b.color];
       const ys = samples(c, baseT, levelY);
       add(liquidGroup, lathe(ys, ys.map((y) => rIn(c, y, wall) - 0.03), def.n, false, true),
-        new THREE.MeshPhysicalMaterial({ color: tint, transparent: true, opacity: kind.haze, roughness: 0.05, envMapIntensity: 1.1, depthWrite: false, side: THREE.DoubleSide }), 3);
+        b.kind === 'serum' || b.kind === 'gel'
+          ? glassMat(b.color === 'white' ? '#b9cbc4' : BASE_COLOR[b.color], kind.haze * 0.6, Math.min(0.75, kind.haze + 0.4), 2)
+          : new THREE.MeshPhysicalMaterial({ color: tint, transparent: true, opacity: kind.haze, roughness: 0.05, envMapIntensity: 1.1, depthWrite: false, side: THREE.DoubleSide }), 3);
+      // 내용물 윗면이 벽을 타고 살짝 올라간 모습(메니스커스)
+      const rl = rIn(c, levelY, wall), mh = Math.min(0.6, c.w * 0.02);
+      add(liquidGroup, lathe([levelY - mh * 0.2, levelY + mh * 0.5, levelY + mh], [rl - mh * 1.6, rl - mh * 0.35, rl - 0.03], def.n),
+        new THREE.MeshPhysicalMaterial({ color: tint, transparent: true, opacity: Math.min(0.9, kind.haze + 0.3), roughness: 0.02, envMapIntensity: 1.6, depthWrite: false, side: THREE.DoubleSide }), 3);
       if (core > 0) {
         const yc = samples(c, baseT, levelY - core);
         add(liquidGroup, lathe(yc, yc.map((y) => Math.max(0.05, rIn(c, y, wall) - core)), def.n, true, true),
           new THREE.MeshStandardMaterial({ color: tint, roughness: 0.55, metalness: 0, envMapIntensity: 0.5, side: THREE.DoubleSide }), 0);
+        liquidGroup.children[liquidGroup.children.length - 1].receiveShadow = true;
       }
     };
 
@@ -354,7 +405,7 @@ const Bead3D: React.FC<Props> = (initial) => {
       baseCol.set(BASE_COLOR[b.color]);
       for (let i = 0; i < N; i++) {
         // 안쪽 비드는 조금 어둡게, 불투명한 제형에서는 깊이에 따라 제형 색에 묻히게 한다.
-        const k = 0.7 + 0.3 * Math.exp(-out.D[i] / (p.sizeMm * 1.4));
+        const k = 0.84 + 0.16 * Math.exp(-out.D[i] / (p.sizeMm * 1.4));
         const f = core > 0 ? 1 - Math.exp(-out.D[i] / (core * 1.6)) : kind.fog ? 1 - Math.exp(-out.D[i] / kind.fog) : 0;
         C[i * 3] = col.r * k * (1 - f) + baseCol.r * f;
         C[i * 3 + 1] = col.g * k * (1 - f) + baseCol.g * f;
@@ -373,6 +424,8 @@ const Bead3D: React.FC<Props> = (initial) => {
           beads = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, detail), beadMat, Math.max(N, 1));
           beads.frustumCulled = false;
           beads.renderOrder = 2;
+          beads.castShadow = true;
+          beads.receiveShadow = true;
           beads.setColorAt(0, new THREE.Color(0xffffff));
           scene.add(beads);
           geoKey = key2;
@@ -384,7 +437,8 @@ const Bead3D: React.FC<Props> = (initial) => {
         beadMat.clearcoatRoughness = oil ? 0.05 : 0.3;
         beadMat.transparent = !solid;
         beadMat.depthWrite = solid;
-        beadMat.opacity = solid ? 1 : p.clear ? 0.35 : oil ? 0.78 : 0.66;
+        beadMat.opacity = solid ? 1 : p.clear ? 0.4 : oil ? 0.9 : 0.82;
+        key.shadow.normalBias = rad * 0.35;
         beadMat.needsUpdate = true;
         dirty = true;
         write();
