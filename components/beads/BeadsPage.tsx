@@ -205,15 +205,11 @@ const BeadsPage: React.FC = () => {
               <a href="#request" className="btn-outline !border-white !text-white hover:!bg-white hover:!text-ink">{t.hero.cta2}</a>
             </div>
           </div>
-          <div className="lg:col-span-6 grid grid-cols-2 gap-4 md:gap-6">
-            <figure className="flex flex-col items-center gap-3">
-              <img src="/beads/hero-agar.webp" alt={t.types.agar.name} className="w-full h-auto" />
-              <figcaption className="font-inter text-[12px] font-bold tracking-[0.14em] text-forest-mint">{t.types.agar.tag}</figcaption>
-            </figure>
-            <figure className="flex flex-col items-center gap-3">
-              <img src="/beads/hero-oil.webp" alt={t.types.oil.name} className="w-full h-auto" />
-              <figcaption className="font-inter text-[12px] font-bold tracking-[0.14em] text-forest-mint">{t.types.oil.tag}</figcaption>
-            </figure>
+          <div className="lg:col-span-6 grid grid-cols-2 gap-4 md:gap-6 items-start">
+            <img src="https://images.unsplash.com/photo-1558470570-c9a5a5ade867?w=1000&q=80&fit=crop&crop=entropy&ar=4:5" alt="" loading="eager"
+              className="w-full aspect-[4/5] object-cover rounded-3xl" />
+            <img src="https://images.unsplash.com/photo-1518842013791-b874be246c34?w=1000&q=80&fit=crop&crop=entropy&ar=4:5" alt="" loading="eager"
+              className="w-full aspect-[4/5] object-cover rounded-3xl mt-10 md:mt-16" />
           </div>
         </div>
       </section>
