@@ -223,10 +223,12 @@ const Bead3D: React.FC<Props> = (initial) => {
     const env = pmrem.fromScene(es, 0.015).texture;
     es.traverse((o) => { const m = o as THREE.Mesh; if (m.geometry) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } });
     scene.environment = env;
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xb9bcc0, 0.55));
-    const rimLight = new THREE.DirectionalLight(0xffffff, 1.2);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xb9bcc0, 0.42));
+    const rimLight = new THREE.DirectionalLight(0xeaf2ff, 1.0);
+    const fillLight = new THREE.DirectionalLight(0xffffff, 0.35);
+    scene.add(fillLight);
     scene.add(rimLight);
-    const key = new THREE.DirectionalLight(0xffffff, 1.3);
+    const key = new THREE.DirectionalLight(0xfff4e8, 1.25);
     key.castShadow = true;
     key.shadow.mapSize.set(SMALL ? 1024 : 2048, SMALL ? 1024 : 2048);
     key.shadow.radius = 3;
@@ -278,7 +280,21 @@ const Bead3D: React.FC<Props> = (initial) => {
     const padShadow = shadow.clone();
     padShadow.renderOrder = -3;
     scene.add(padShadow);
-    if (dark) { shadow.visible = false; padShadow.visible = false; }
+    // 비드 색이 받침에 은은하게 비치는 빛 번짐
+    const gc = document.createElement('canvas');
+    gc.width = gc.height = 128;
+    const gg = gc.getContext('2d')!;
+    const ggrad = gg.createRadialGradient(64, 64, 4, 64, 64, 64);
+    ggrad.addColorStop(0, 'rgba(255,255,255,0.9)');
+    ggrad.addColorStop(0.45, 'rgba(255,255,255,0.35)');
+    ggrad.addColorStop(1, 'rgba(255,255,255,0)');
+    gg.fillStyle = ggrad;
+    gg.fillRect(0, 0, 128, 128);
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gc), transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false }));
+    glow.rotation.x = -Math.PI / 2;
+    glow.renderOrder = -1;
+    scene.add(glow);
+    if (dark) { shadow.visible = false; padShadow.visible = false; glow.visible = false; }
 
     const glassGroup = new THREE.Group(), liquidGroup = new THREE.Group();
     scene.add(liquidGroup, glassGroup);
@@ -345,6 +361,8 @@ const Bead3D: React.FC<Props> = (initial) => {
       pad.position.y = -padH / 2 - 0.08;
       padShadow.scale.setScalar(padR * 3.4);
       padShadow.position.y = -padH + 0.02;
+      glow.scale.set(c.w * 1.5, c.w * 1.2, 1);
+      glow.position.set(c.w * 0.22, -0.02, -c.w * 0.2);
       rimLight.position.set(-Math.max(c.w, c.h) * 1.2, c.h * 0.9, -Math.max(c.w, c.h));
       // 조명과 그림자 범위를 용기 크기에 맞춘다.
       const ext = Math.max(c.w, c.h) * 0.75;
@@ -353,7 +371,8 @@ const Bead3D: React.FC<Props> = (initial) => {
       const cam = key.shadow.camera;
       cam.left = cam.bottom = -ext; cam.right = cam.top = ext; cam.near = 0.1; cam.far = ext * 5;
       cam.updateProjectionMatrix();
-      key.shadow.bias = -0.0006;
+      key.shadow.bias = -0.0009;
+      fillLight.position.set(ext * 1.2, c.h * 0.6, ext * 1.4);
       // 용기 전체가 화면에 들어오도록 거리를 맞추고, 보던 방향은 유지한다.
       const topY = c.h * (c.cap ? 1 + Math.max(0, ...def.caps.map((p) => p.yf + p.hf - 1)) : 1);
       const target = new THREE.Vector3(0, topY * 0.47, 0);
@@ -396,17 +415,19 @@ const Bead3D: React.FC<Props> = (initial) => {
     // 비드: 개수가 적으면 구 형태(반투명, 뒤에서 앞 순서로 그림), 많으면 점 형태로 그린다.
     // 젤리처럼 비치는 비드: 가운데는 색이 진하고 가장자리로 갈수록 맑아지며, 윤곽에는 또렷한 테두리가 생긴다.
     const beadMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.06, metalness: 0, clearcoat: 1, clearcoatRoughness: 0, ior: 1.5, specularIntensity: 1, envMapIntensity: 0.9 });
-    const beadLook = { uEdge: { value: 0.3 }, uFall: { value: 1.6 }, uRim: { value: 0.5 }, uGlow: { value: 0.5 } };
+    const beadLook = { uEdge: { value: 0.3 }, uFall: { value: 1.6 }, uRim: { value: 0.5 }, uGlow: { value: 0.5 }, uBack: { value: 0.4 } };
     beadMat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, beadLook);
-      sh.fragmentShader = 'uniform float uEdge; uniform float uFall; uniform float uRim; uniform float uGlow;\n' + sh.fragmentShader
+      sh.fragmentShader = 'uniform float uEdge; uniform float uFall; uniform float uRim; uniform float uGlow; uniform float uBack;\n' + sh.fragmentShader
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * uGlow;')
         .replace('#include <opaque_fragment>', `#include <opaque_fragment>
           float ndv = clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0);
           gl_FragColor.a = diffuseColor.a * mix(uEdge, 1.0, pow(ndv, uFall));
           float ring = (1.0 - smoothstep(0.16, 0.30, ndv)) * uRim;
           gl_FragColor.rgb = mix(gl_FragColor.rgb, diffuseColor.rgb * ${dark ? '1.7 + 0.12' : '0.55'}, ring);
-          gl_FragColor.a = max(gl_FragColor.a, ring * 0.95);`);
+          gl_FragColor.a = max(gl_FragColor.a, ring * 0.95);
+          // 젤 속으로 빛이 스며들어 가장자리가 밝게 비치는 느낌
+          gl_FragColor.rgb += diffuseColor.rgb * pow(1.0 - ndv, 2.2) * uBack;`);
     };
     let beads: THREE.InstancedMesh | null = null;
     let geoKey = '';
@@ -458,6 +479,8 @@ const Bead3D: React.FC<Props> = (initial) => {
       if (C.length < N * 3) C = new Float32Array(Math.ceil(N * 1.2) * 3);
       const kind = BASE_KIND[b.kind];
       col.set(p.color);
+      (glow.material as THREE.MeshBasicMaterial).color.copy(col).lerp(new THREE.Color(0xffffff), 0.35);
+      (glow.material as THREE.MeshBasicMaterial).opacity = Math.min(0.42, 0.12 + p.fill * 0.9);
       baseCol.set(BASE_COLOR[b.color]);
       for (let i = 0; i < N; i++) {
         // 안쪽 비드는 조금 어둡게, 불투명한 제형에서는 깊이에 따라 제형 색에 묻히게 한다.
@@ -492,10 +515,13 @@ const Bead3D: React.FC<Props> = (initial) => {
         beadMat.clearcoatRoughness = oil ? 0 : 0.12;
         beadLook.uEdge.value = solid ? 1 : oil ? 0.35 : 0.72;
         beadLook.uRim.value = solid ? 0.2 : oil ? 0.36 : 0.04;
-        beadLook.uGlow.value = solid ? 0.3 : oil ? 0.5 : 0.36;
-        beadMat.transparent = !solid;
-        beadMat.depthWrite = solid;
-        beadMat.opacity = solid ? 1 : p.clear ? 0.3 : oil ? 0.72 : 0.94;
+        beadLook.uGlow.value = solid ? 0.3 : oil ? 0.4 : 0.14;
+        // 아가 비드는 불투명한 젤 구슬로, 오일비드는 속이 비치는 캡슐로 그린다.
+        const seeThrough = !solid && (oil || !!p.clear);
+        beadMat.transparent = seeThrough;
+        beadMat.depthWrite = !seeThrough;
+        beadLook.uBack.value = solid ? 0.1 : oil ? 0.45 : 0.22;
+        beadMat.opacity = !seeThrough ? 1 : p.clear ? 0.35 : 0.8;
         key.shadow.normalBias = rad * 0.7;
         beadMat.needsUpdate = true;
         dirty = true;
