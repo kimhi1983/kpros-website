@@ -240,7 +240,9 @@ const BeadsPage: React.FC = () => {
               </Step>
 
               <Step n={2} title={t.builder.steps.size} hint={t.builder.sizeHint}>
-                <Range label={t.builder.steps.size} value={sizeMm} min={0.5} max={2} step={0.5} unit="mm" digits={1} onChange={setSizeMm} />
+                <div className="flex flex-wrap gap-2">
+                  {[0.5, 1, 1.5, 2].map((v) => (<Chip key={v} active={sizeMm === v} onClick={() => setSizeMm(v)}>{v.toFixed(1)}mm</Chip>))}
+                </div>
               </Step>
 
               <Step n={3} title={t.builder.steps.content} hint={t.builder.contentHint}>
