@@ -10,6 +10,7 @@ const SHAPE_KEYS = Object.values(SHAPE_GROUPS).flat() as Shape[];
 const GLASS_KEYS = Object.keys(GLASS) as Glass[];
 const BASE_KINDS = Object.keys(BASE_OPTS) as BaseOpt[];
 const BASE_COLORS = Object.keys(BASE_COLOR) as BaseColor[];
+const BASE_COLS = ['serum', 'gel', 'lotion', 'cream'] as const;
 // 실제 처방 사진과 비교해, 미리보기에서는 선택한 함량보다 약 2.5%p 적게 그린다(10% 이하는 같은 비율로 줄인다).
 const viewFill = (pct: number) => pct - Math.min(2.5, pct * 0.25);
 import HexColorPicker, { GRAYS, cellColor, classify, hexToRgb, shade } from './HexColorPicker';
@@ -22,7 +23,7 @@ const Chip: React.FC<{ active: boolean; onClick: () => void; children: React.Rea
     type="button"
     onClick={onClick}
     aria-pressed={active}
-    className={`h-11 px-4 rounded-full border text-[14px] font-semibold whitespace-nowrap transition ${active ? 'bg-ink text-white border-ink' : 'bg-white text-ink border-[#C9C4B8] hover:border-ink'}`}
+    className={`w-full min-h-11 px-2 py-1.5 rounded-[10px] border text-[14px] leading-[1.2] font-semibold text-center transition ${active ? 'bg-ink text-white border-ink' : 'bg-white text-ink border-[#C9C4B8] hover:border-ink'}`}
   >
     {children}
   </button>
@@ -234,7 +235,7 @@ const BeadsPage: React.FC = () => {
               </Step>
 
               <Step n={2} title={t.builder.steps.size} hint={t.builder.sizeHint}>
-                <div className="flex flex-wrap gap-2">
+                <div className="grid grid-cols-4 gap-2">
                   {[0.5, 1, 1.5, 2].map((v) => (<Chip key={v} active={sizeMm === v} onClick={() => setSizeMm(v)}>{v.toFixed(1)}mm</Chip>))}
                 </div>
               </Step>
@@ -289,7 +290,7 @@ const BeadsPage: React.FC = () => {
               </Step>
 
               <Step n={5} title={t.builder.steps.container} hint={t.builder.containerHint}>
-                <div className="flex flex-wrap gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2">
                   {SHAPE_KEYS.map((sh) => (<Chip key={sh} active={box.shape === sh} onClick={() => pickShape(sh)}>{t.builder.shapes[sh]}</Chip>))}
                 </div>
                 <div className="grid lg:grid-cols-3 gap-3">
@@ -297,31 +298,40 @@ const BeadsPage: React.FC = () => {
                   <Range label={t.builder.cHeight} value={box.h} min={15} max={140} step={1} unit="mm" onChange={(v) => setBox((b) => ({ ...b, h: v }))} />
                   <Range label={t.builder.cLevel} value={box.level} min={20} max={95} step={1} unit="%" onChange={(v) => setBox((b) => ({ ...b, level: v }))} />
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <strong className="text-[14px] mr-1">{t.builder.glassColor}</strong>
+                <div className="flex flex-col gap-2">
+                  <span className="text-[13px] font-semibold text-soft">{t.builder.glassColor}</span>
+                  <div className="grid grid-cols-3 xl:grid-cols-6 gap-2">
                   {GLASS_KEYS.map((g) => (
                     <Chip key={g} active={box.glass === g} onClick={() => setBox((b) => ({ ...b, glass: g }))}>
-                      <span className="inline-flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-full border border-black/20" style={{ background: g === 'clear' ? '#F4F8F6' : GLASS[g].color }} />{t.builder.glassOpts[g]}</span>
+                      <span className="inline-flex items-center justify-center gap-2"><span className="w-3.5 h-3.5 rounded-full border border-black/20" style={{ background: g === 'clear' ? '#F4F8F6' : GLASS[g].color }} />{t.builder.glassOpts[g]}</span>
                     </Chip>
                   ))}
+                  </div>
                 </div>
               </Step>
 
               <Step n={6} title={t.builder.steps.base} hint={t.builder.baseHint}>
-                <div className="flex flex-wrap gap-2">
-                  {BASE_KINDS.map((k) => (<Chip key={k} active={baseKind === k} onClick={() => setBaseKind(k)}>{t.builder.baseOpts[k]}</Chip>))}
+                <div className="grid grid-cols-2 xl:grid-cols-4 gap-x-2 gap-y-4 items-start">
+                  {BASE_COLS.map((col) => (
+                    <div key={col} className="flex flex-col gap-2">
+                      <span className="text-[13px] font-semibold text-soft">{t.builder.baseCols[col]}</span>
+                      {BASE_KINDS.filter((k) => BASE_OPTS[k] === col).map((k) => (
+                        <Chip key={k} active={baseKind === k} onClick={() => setBaseKind(k)}>{t.builder.baseOpts[k].replace(/\s*[(（][^)）]*[)）]$/, '')}</Chip>
+                      ))}
+                    </div>
+                  ))}
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="grid grid-cols-3 xl:grid-cols-6 gap-2">
                   {BASE_COLORS.map((c) => (
                     <Chip key={c} active={baseColor2 === c} onClick={() => setBaseColor2(c)}>
-                      <span className="inline-flex items-center gap-2"><span className="w-3.5 h-3.5 rounded-full border border-black/20" style={{ background: BASE_COLOR[c] }} />{t.builder.baseColors[c]}</span>
+                      <span className="inline-flex items-center justify-center gap-1.5 text-[13px] xl:whitespace-nowrap"><span className="w-3.5 h-3.5 shrink-0 rounded-full border border-black/20" style={{ background: BASE_COLOR[c] }} />{t.builder.baseColors[c]}</span>
                     </Chip>
                   ))}
                 </div>
               </Step>
 
               <Step n={7} title={t.builder.steps.hardness} hint={t.builder.hardHint}>
-                <div className="flex flex-wrap gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {LEVELS.map((l) => (<Chip key={l} active={hard === l} onClick={() => setHard(l)}>{t.builder.hardOpts[l]}</Chip>))}
                 </div>
               </Step>
@@ -342,13 +352,16 @@ const BeadsPage: React.FC = () => {
                           <strong className="text-[15px]">{g.area}</strong>
                           {n > 0 && <span className="font-inter text-[12px] font-bold w-6 h-6 inline-flex items-center justify-center rounded-full bg-forest text-white">{n}</span>}
                         </div>
-                        <div className="flex flex-wrap gap-1.5">
+                        <div className="grid grid-cols-2 gap-1.5">
                           {g.items.map((it, i) => {
                             const k = `${a}:${i}`;
                             const on = uses.includes(k);
                             return (
                               <button key={it} type="button" aria-pressed={on} onClick={() => toggleUse(k)}
-                                className={`min-h-9 px-3 py-1.5 rounded-full border text-[13px] font-semibold text-left transition ${on ? 'bg-ink text-white border-ink' : 'bg-white text-ink border-[#C9C4B8] hover:border-ink'}`}>
+                                className={`flex items-center gap-2 min-h-10 px-2.5 py-1.5 rounded-[10px] border text-[13px] leading-[1.2] font-semibold text-left transition ${on ? 'bg-ink text-white border-ink' : 'bg-white text-ink border-[#C9C4B8] hover:border-ink'}`}>
+                                <span aria-hidden="true" className={`w-4 h-4 shrink-0 inline-flex items-center justify-center rounded-[4px] border ${on ? 'border-white bg-white text-ink' : 'border-[#9A958A]'}`}>
+                                  {on && <svg width="10" height="8" viewBox="0 0 10 8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 4l2.5 2.5L9 1" /></svg>}
+                                </span>
                                 {it}
                               </button>
                             );

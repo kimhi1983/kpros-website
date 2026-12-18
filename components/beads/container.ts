@@ -10,7 +10,7 @@ export interface ContainerCfg { shape: Shape; w: number; h: number; level: numbe
 export type BaseOpt = 'toner' | 'serum' | 'gel' | 'cleanser' | 'shampooClear' | 'shampooPearl' | 'lotion' | 'treatment' | 'cream';
 /** 화면에 보이는 제형 이름 → 렌더링에 쓰는 투명도 분류 */
 export const BASE_OPTS: Record<BaseOpt, BaseKind> = {
-  toner: 'serum', serum: 'serum', gel: 'gel', cleanser: 'gel', shampooClear: 'serum', shampooPearl: 'lotion', lotion: 'lotion', treatment: 'cream', cream: 'cream',
+  toner: 'serum', serum: 'serum', shampooClear: 'serum', gel: 'gel', cleanser: 'gel', lotion: 'lotion', shampooPearl: 'lotion', cream: 'cream', treatment: 'cream',
 };
 export interface BaseCfg { kind: BaseKind; color: BaseColor }
 export interface CapPart { yf: number; hf: number; rf: number; color: string; metal: number; rough: number; n?: number }
