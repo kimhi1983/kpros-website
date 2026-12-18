@@ -211,13 +211,6 @@ const BeadsPage: React.FC = () => {
         <img src="/beads/grok-trio.webp" alt="" className="lg:hidden w-full h-auto" />
       </section>
 
-      <section className="bg-white pt-8 md:pt-12">
-        <div className="container-page grid grid-cols-[3fr_2fr] md:grid-cols-[2fr_1fr] gap-3 md:gap-5">
-          <img src="/beads/grok-macro.webp" alt="" loading="lazy" className="w-full h-[200px] md:h-[380px] 2xl:h-[460px] object-cover rounded-3xl" />
-          <img src="/beads/grok-jar.webp" alt="" loading="lazy" className="w-full h-[200px] md:h-[380px] 2xl:h-[460px] object-cover rounded-3xl" style={{ objectPosition: '50% 58%' }} />
-        </div>
-      </section>
-
       {/* Builder */}
       <section id="builder" className="bg-white border-b border-line py-14 md:py-20 scroll-mt-20">
         <div className="container-page flex flex-col gap-8 md:gap-10">
